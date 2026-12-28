@@ -10,10 +10,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
+import { SupabaseDiagnosticsNotice } from "@/components/auth/SupabaseDiagnosticsNotice";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   getSiteUrl,
+  getSupabaseConfigDiagnostics,
   resolveSupabaseConfig,
   type SupabasePublicConfig,
 } from "@/lib/supabase/env";
@@ -24,7 +26,14 @@ export function SignupForm({
   initialSupabaseConfig?: SupabasePublicConfig;
 }) {
   const router = useRouter();
-  const supabaseConfig = resolveSupabaseConfig(initialSupabaseConfig);
+  const supabaseConfig = useMemo(
+    () => resolveSupabaseConfig(initialSupabaseConfig),
+    [initialSupabaseConfig]
+  );
+  const diagnostics = useMemo(
+    () => getSupabaseConfigDiagnostics(supabaseConfig),
+    [supabaseConfig]
+  );
   const { configured } = supabaseConfig;
 
   const [fullName, setFullName] = useState("");
@@ -37,6 +46,13 @@ export function SignupForm({
   const [verificationSentTo, setVerificationSentTo] = useState<string | null>(
     null
   );
+
+  const showConfigDiagnostics =
+    !configured ||
+    Boolean(
+      errorMsg &&
+        /api\s*key|apikey|configured|redirect|oauth/i.test(errorMsg)
+    );
 
   async function handleGoogleSignup() {
     if (!configured) {
@@ -132,7 +148,7 @@ export function SignupForm({
 
   if (verificationSentTo) {
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 shadow-sm space-y-5 text-center">
+      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[var(--card)] p-6 sm:p-8 shadow-md shadow-slate-900/5 space-y-5 text-center">
         <div className="mx-auto h-12 w-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
           <CheckCircle2 className="h-6 w-6" />
         </div>
@@ -145,12 +161,12 @@ export function SignupForm({
             <span className="font-semibold text-slate-900 dark:text-slate-100">
               {verificationSentTo}
             </span>
-            . Click the link in your email to activate your personal tracker.
+            . Click the link in your email to activate your PrepOrbit workspace.
           </p>
         </div>
         <Link
           href="/login"
-          className="inline-flex w-full items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-semibold transition-colors"
+          className="inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] hover:brightness-110 text-white px-4 py-2.5 text-sm font-semibold transition-all"
         >
           Back to Sign In
         </Link>
@@ -159,23 +175,24 @@ export function SignupForm({
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 shadow-sm space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-          Create your aspirant account
+    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[var(--card)] p-6 sm:p-8 shadow-md shadow-slate-900/5 space-y-6">
+      <div className="space-y-1.5">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 dark:border-blue-800/70 bg-blue-50/80 dark:bg-blue-950/50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-900 dark:text-blue-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          Join PrepOrbit
+        </span>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-50">
+          Create your PrepOrbit account
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Start with the Jan–Jun 2027 NET CS Paper 2 roadmap or build your own schedule.
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Your personal space for structured learning, progress tracking and exam readiness.
         </p>
       </div>
 
-      {!configured && (
-        <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3.5 text-xs text-amber-900 dark:text-amber-200">
-          Configure <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-          <code className="font-mono">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> (or{" "}
-          <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>) first.
-        </div>
-      )}
+      <SupabaseDiagnosticsNotice
+        diagnostics={diagnostics}
+        showBecauseOfError={showConfigDiagnostics}
+      />
 
       {errorMsg && (
         <div className="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-3.5 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2.5">
@@ -188,7 +205,7 @@ export function SignupForm({
         type="button"
         onClick={handleGoogleSignup}
         disabled={oauthLoading || loading || !configured}
-        className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl border border-[var(--border)] bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+        className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
       >
         {oauthLoading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -244,7 +261,7 @@ export function SignupForm({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g., Salim Gour"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-700 dark:focus:border-blue-500"
             />
           </div>
         </div>
@@ -266,7 +283,7 @@ export function SignupForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-700 dark:focus:border-blue-500"
             />
           </div>
         </div>
@@ -290,7 +307,7 @@ export function SignupForm({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min 6 chars"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-700 dark:focus:border-blue-500"
               />
             </div>
           </div>
@@ -313,7 +330,7 @@ export function SignupForm({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat password"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-700 dark:focus:border-blue-500"
               />
             </div>
           </div>
@@ -322,7 +339,7 @@ export function SignupForm({
         <button
           type="submit"
           disabled={loading || oauthLoading || !configured}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] hover:brightness-110 text-white px-4 py-2.5 text-sm font-semibold shadow-sm transition-all disabled:opacity-50"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           Create Account
@@ -330,10 +347,10 @@ export function SignupForm({
       </form>
 
       <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-        Already have an account?{" "}
+        Already have a PrepOrbit account?{" "}
         <Link
           href="/login"
-          className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+          className="font-semibold text-blue-700 dark:text-blue-400 hover:underline"
         >
           Sign in
         </Link>

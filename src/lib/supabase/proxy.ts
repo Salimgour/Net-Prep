@@ -9,6 +9,8 @@ const PUBLIC_PAGE_PREFIXES = [
   "/reset-password",
   "/auth/callback",
   "/auth/confirm",
+  "/apple-icon",
+  "/icon",
 ];
 
 function isPublicPath(pathname: string): boolean {
@@ -29,7 +31,7 @@ export async function updateSessionAndGuardRoutes(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.",
+            "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY).",
         },
         { status: 503 }
       );
@@ -46,6 +48,11 @@ export async function updateSessionAndGuardRoutes(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(url, anonKey, {
+    global: {
+      headers: {
+        apikey: anonKey,
+      },
+    },
     cookies: {
       getAll() {
         return request.cookies.getAll();

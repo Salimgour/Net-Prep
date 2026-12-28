@@ -10,6 +10,11 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient | nul
   const cookieStore = await cookies();
 
   return createServerClient(url, anonKey, {
+    global: {
+      headers: {
+        apikey: anonKey,
+      },
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();

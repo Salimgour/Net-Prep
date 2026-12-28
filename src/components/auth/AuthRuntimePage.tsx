@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
@@ -34,8 +35,12 @@ export function AuthRuntimePage({
   return (
     <Suspense
       fallback={
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center text-sm text-slate-500">
-          {loadingText}
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center shadow-sm space-y-3">
+          <Loader2 className="h-5 w-5 animate-spin text-blue-700 dark:text-blue-400 mx-auto" />
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+            PrepOrbit
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{loadingText}</p>
         </div>
       }
     >

@@ -8,7 +8,7 @@ interface CardProps {
 export function Card({ children, className = "" }: CardProps) {
   return (
     <div
-      className={`rounded-xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900/90 ${className}`}
+      className={`rounded-xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-[#0f172a]/95 ${className}`}
     >
       {children}
     </div>
@@ -60,7 +60,7 @@ export function StatCard({
             </p>
           )}
           {trend && (
-            <p className="mt-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400">
+            <p className="mt-1.5 text-xs font-medium text-blue-700 dark:text-blue-400">
               {trend}
             </p>
           )}

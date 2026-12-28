@@ -1,6 +1,6 @@
-# Multi-User SaaS Setup Guide (Supabase + Google OAuth + Vercel)
+# PrepOrbit SaaS Setup Guide (Supabase + Google OAuth + Vercel)
 
-This guide walks through configuring **Supabase PostgreSQL**, **Row Level Security (RLS)**, **Google OAuth**, **Email/Password Auth**, **Gemini AI Coach**, and **Vercel** deployment for **NET CS JRF TRACKER 2027**.
+This guide walks through configuring **Supabase PostgreSQL**, **Row Level Security (RLS)**, **Google OAuth**, **Email/Password Auth**, **Gemini AI Coach**, and **Vercel** deployment for **PrepOrbit** (*Plan Smart. Prepare Deep. Achieve More.*).
 
 ---
 
@@ -9,11 +9,12 @@ This guide walks through configuring **Supabase PostgreSQL**, **Row Level Securi
 | Variable | Visibility | Purpose |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Public | Your Supabase project URL (`https://<ref>.supabase.co`) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Supabase `anon` / publishable key (safe with strict RLS enabled on every table) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public | Supabase publishable key (`sb_publishable_...`) — preferred modern key format |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Legacy Supabase `anon` JWT key (or fallback for publishable key) |
 | `GEMINI_API_KEY` | **Server-only** | Google AI Studio key for `/api/ai/coach` (never exposed to browser code) |
 | `NEXT_PUBLIC_SITE_URL` | Public | Canonical URL (`http://localhost:3000` locally, `https://<your-domain>.vercel.app` in production) |
 
-> **Security Note:** Do **not** add `SUPABASE_SERVICE_ROLE_KEY` to browser code or `.env.local` for standard app usage. All database queries execute using the logged-in user's verified Supabase session and PostgreSQL Row Level Security policies.
+> **Security Note:** Do **not** add `SUPABASE_SERVICE_ROLE_KEY` or any `sb_secret_` key to browser code or public environment variables. `src/lib/supabase/env.ts` rejects `sb_secret_` and `service_role` JWTs from public client initialization. All database queries execute using the logged-in user's verified Supabase session and PostgreSQL Row Level Security policies.
 
 ---
 
@@ -45,7 +46,7 @@ This guide walks through configuring **Supabase PostgreSQL**, **Row Level Securi
 
 ### A. URL Configuration (Required for Email Verification, Password Reset & OAuth)
 In Supabase Dashboard → **Authentication → URL Configuration**:
-- **Site URL**: `https://your-app.vercel.app` (or `http://localhost:3000` during local testing)
+- **Site URL**: `https://your-app.vercel.app` (no trailing slash; use `http://localhost:3000` during local testing)
 - **Additional Redirect URLs**: add all of these:
   - `http://localhost:3000/auth/callback`
   - `http://localhost:3000/auth/confirm`
@@ -61,7 +62,7 @@ In Supabase Dashboard → **Authentication → Providers → Email**:
 
 ### C. Google OAuth Setup (Google Cloud Console + Supabase)
 1. Go to [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials).
-2. Configure the **OAuth consent screen** (External, app name `NET CS JRF TRACKER 2027`, scopes `email`, `profile`, `openid`).
+2. Configure the **OAuth consent screen** (External, app name `PrepOrbit`, scopes `email`, `profile`, `openid`).
 3. Create an **OAuth Client ID** (Application type: **Web application**):
    - **Authorized JavaScript origins**:
      - `http://localhost:3000`
@@ -74,8 +75,8 @@ In Supabase Dashboard → **Authentication → Providers → Email**:
 
 ## 4. Existing `localStorage` Progress Migration
 
-If you used the single-user `localStorage` version before upgrading:
-1. Open the upgraded app in the **same browser** where your existing tracker data is stored under `net_cs_jrf_tracker_2027_v1`.
+If you used an earlier single-user `localStorage` version before upgrading to PrepOrbit:
+1. Open PrepOrbit in the **same browser** where your existing tracker data is stored under `net_cs_jrf_tracker_2027_v1`.
 2. Sign in with your Google or Email/Password account.
 3. An **"Existing Local Study Progress Detected"** migration banner automatically appears at the top of the workspace.
 4. Click **Import Saved Progress to My Account**:

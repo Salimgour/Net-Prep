@@ -12,7 +12,7 @@ interface ProgressBarProps {
 export function ProgressBar({
   value,
   max = 100,
-  colorClass = "bg-indigo-600 dark:bg-indigo-500",
+  colorClass = "bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] dark:from-blue-600 dark:to-blue-400",
   heightClass = "h-2",
   showLabel = false,
   label,

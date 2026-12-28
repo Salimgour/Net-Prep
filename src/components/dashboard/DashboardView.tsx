@@ -195,20 +195,20 @@ export function DashboardView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Preparation Dashboard"
-        description={`${state.settings.examTargetLabel} · Track syllabus mastery, daily targets, PYQ accuracy, and revisions.`}
+        title="PrepOrbit Dashboard"
+        description={`${state.settings.examTargetLabel} · Your personal space for structured learning, progress tracking and exam readiness.`}
         actions={
           <>
             <Link
               href="/study-log"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:brightness-110 transition-all"
             >
               <Clock className="h-3.5 w-3.5" />
               Log Today&apos;s Study
             </Link>
             <Link
               href="/ai-coach"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/80 bg-amber-50/80 px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100/80 dark:border-amber-800/70 dark:bg-amber-950/45 dark:text-amber-300"
             >
               <Sparkles className="h-3.5 w-3.5" />
               AI Coach
@@ -225,15 +225,15 @@ export function DashboardView() {
       />
 
       {/* AI Study Coach Banner */}
-      <Card className="border-indigo-200/80 bg-indigo-50/40 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/20">
+      <Card className="border-blue-200/80 bg-gradient-to-r from-blue-50/60 via-white to-amber-50/35 p-4 dark:border-blue-900/60 dark:from-blue-950/25 dark:via-[#0f172a] dark:to-amber-950/10">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#0b1f3b] to-[#1d4ed8] text-amber-300 ring-1 ring-amber-400/30">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-                Gemini AI Progress & Weak-Topic Coach
+              <p className="text-xs font-semibold text-blue-900 dark:text-blue-300">
+                PrepOrbit Gemini AI Coach
               </p>
               <p className="mt-0.5 text-xs text-slate-700 dark:text-slate-300">
                 {latestAiAnalysis

@@ -260,17 +260,17 @@ export function OnboardingAndMigrationBanner() {
 
       {/* First-Time Roadmap Onboarding */}
       {needsRoadmapSetup && (
-        <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900/80 bg-gradient-to-br from-indigo-50/90 to-white dark:from-indigo-950/40 dark:to-slate-900 p-5 sm:p-6 shadow-xs space-y-5">
+        <div className="rounded-2xl border border-blue-200/90 dark:border-blue-900/80 bg-gradient-to-br from-blue-50/85 via-white to-amber-50/35 dark:from-blue-950/35 dark:via-[#0f172a] dark:to-amber-950/15 p-5 sm:p-6 shadow-xs space-y-5">
           <div className="flex items-start gap-3">
-            <div className="h-10 w-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] text-amber-300 flex items-center justify-center shrink-0 ring-1 ring-amber-400/30">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
-                Choose Your Personal Preparation Roadmap
+                Welcome to PrepOrbit — Choose Your Study Roadmap
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
-                Start by copying the shared UGC NET CS Paper 2 template into your private account (you can reschedule, edit, or delete any topic anytime without affecting other users), or create a blank custom roadmap.
+                Copy the curated 181-day UGC NET CS Paper 2 template into your private account (reschedule, edit, or delete any topic freely without affecting others), or build a custom schedule from scratch.
               </p>
             </div>
           </div>
@@ -282,9 +282,9 @@ export function OnboardingAndMigrationBanner() {
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 p-4 flex flex-col justify-between gap-4">
+            <div className="rounded-xl border border-blue-200/90 dark:border-blue-800/80 bg-white dark:bg-slate-900 p-4 flex flex-col justify-between gap-4">
               <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2.5 py-0.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-amber-50 dark:border-amber-700/70 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 px-2.5 py-0.5 text-[11px] font-semibold">
                   Recommended · {defaultTemplate.topicCount} Days
                 </span>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-2">
@@ -298,7 +298,7 @@ export function OnboardingAndMigrationBanner() {
                 type="button"
                 disabled={copyLoading || customLoading}
                 onClick={handleCopyDefault}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] hover:brightness-110 text-white px-4 py-2.5 text-sm font-semibold transition-all disabled:opacity-50"
               >
                 {copyLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

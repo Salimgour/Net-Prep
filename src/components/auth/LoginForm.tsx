@@ -3,10 +3,12 @@
 import { AlertCircle, CheckCircle2, Loader2, Lock, Mail } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
+import { SupabaseDiagnosticsNotice } from "@/components/auth/SupabaseDiagnosticsNotice";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   getSiteUrl,
+  getSupabaseConfigDiagnostics,
   resolveSupabaseConfig,
   type SupabasePublicConfig,
 } from "@/lib/supabase/env";
@@ -28,7 +30,14 @@ export function LoginForm({
   const urlError = searchParams.get("error");
   const urlNotice = searchParams.get("notice");
 
-  const supabaseConfig = resolveSupabaseConfig(initialSupabaseConfig);
+  const supabaseConfig = useMemo(
+    () => resolveSupabaseConfig(initialSupabaseConfig),
+    [initialSupabaseConfig]
+  );
+  const diagnostics = useMemo(
+    () => getSupabaseConfigDiagnostics(supabaseConfig),
+    [supabaseConfig]
+  );
   const { configured } = supabaseConfig;
 
   const [email, setEmail] = useState("");
@@ -41,6 +50,13 @@ export function LoginForm({
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(urlError);
   const [infoMsg, setInfoMsg] = useState<string | null>(urlNotice);
+
+  const showConfigDiagnostics =
+    !configured ||
+    Boolean(
+      errorMsg &&
+        /api\s*key|apikey|configured|redirect|oauth/i.test(errorMsg)
+    );
 
   async function handleGoogleLogin() {
     if (!configured) {
@@ -150,27 +166,29 @@ export function LoginForm({
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 shadow-sm space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-          Sign in to your tracker
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Access your personal Jan–Jun 2027 roadmap, study logs, mock tests & AI Coach.
+    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[var(--card)] p-6 sm:p-8 shadow-md shadow-slate-900/5 space-y-6">
+      <div className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 dark:border-blue-800/70 bg-blue-50/80 dark:bg-blue-950/50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-900 dark:text-blue-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          Personal Preparation Workspace
+        </span>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+            PrepOrbit
+          </h1>
+          <p className="text-sm font-semibold text-blue-900 dark:text-blue-300 mt-0.5">
+            Your personal exam preparation companion.
+          </p>
+        </div>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Access your personalized roadmap, study logs, mock tests and AI Coach.
         </p>
       </div>
 
-      {!configured && (
-        <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3.5 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-          <p className="font-semibold">Supabase Setup Required</p>
-          <p>
-            Configure <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-            <code className="font-mono">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> (or{" "}
-            <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>) in{" "}
-            <code className="font-mono">.env.local</code> or Vercel environment variables, then redeploy.
-          </p>
-        </div>
-      )}
+      <SupabaseDiagnosticsNotice
+        diagnostics={diagnostics}
+        showBecauseOfError={showConfigDiagnostics}
+      />
 
       {errorMsg && (
         <div className="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-3.5 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2.5">
@@ -202,7 +220,7 @@ export function LoginForm({
         type="button"
         onClick={handleGoogleLogin}
         disabled={oauthLoading || loading || !configured}
-        className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl border border-[var(--border)] bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+        className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
       >
         {oauthLoading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -258,7 +276,7 @@ export function LoginForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="aspirant@example.com"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-700 dark:focus:border-blue-500"
             />
           </div>
         </div>
@@ -273,7 +291,7 @@ export function LoginForm({
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline"
             >
               Forgot password?
             </Link>
@@ -288,7 +306,7 @@ export function LoginForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-700 dark:focus:border-blue-500"
             />
           </div>
         </div>
@@ -296,7 +314,7 @@ export function LoginForm({
         <button
           type="submit"
           disabled={loading || oauthLoading || !configured}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] hover:brightness-110 text-white px-4 py-2.5 text-sm font-semibold shadow-sm transition-all disabled:opacity-50"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           Sign In
@@ -304,10 +322,10 @@ export function LoginForm({
       </form>
 
       <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-        New to NET CS JRF Tracker?{" "}
+        New to PrepOrbit?{" "}
         <Link
           href="/signup"
-          className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+          className="font-semibold text-blue-700 dark:text-blue-400 hover:underline"
         >
           Create an account
         </Link>

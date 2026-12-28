@@ -4,7 +4,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthRuntimePage
       mode="forgot-password"
-      loadingText="Loading password reset..."
+      loadingText="Preparing PrepOrbit password recovery..."
     />
   );
 }

@@ -82,8 +82,8 @@ export function ResetPasswordForm({
 
   if (checkingSession) {
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center shadow-sm">
-        <Loader2 className="h-6 w-6 animate-spin text-indigo-600 mx-auto" />
+      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[var(--card)] p-8 text-center shadow-md shadow-slate-900/5">
+        <Loader2 className="h-6 w-6 animate-spin text-blue-700 dark:text-blue-400 mx-auto" />
         <p className="text-sm text-slate-500 mt-3">
           Verifying recovery session...
         </p>
@@ -93,7 +93,7 @@ export function ResetPasswordForm({
 
   if (!hasSession) {
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 shadow-sm space-y-4 text-center">
+      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[var(--card)] p-6 sm:p-8 shadow-md shadow-slate-900/5 space-y-4 text-center">
         <AlertCircle className="h-8 w-8 text-amber-500 mx-auto" />
         <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
           Recovery link required
@@ -103,7 +103,7 @@ export function ResetPasswordForm({
         </p>
         <Link
           href="/forgot-password"
-          className="inline-flex w-full items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-semibold transition-colors"
+          className="inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] hover:brightness-110 text-white px-4 py-2.5 text-sm font-semibold transition-all"
         >
           Request New Reset Link
         </Link>
@@ -113,26 +113,26 @@ export function ResetPasswordForm({
 
   if (done) {
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 shadow-sm space-y-4 text-center">
+      <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[var(--card)] p-6 sm:p-8 shadow-md shadow-slate-900/5 space-y-4 text-center">
         <CheckCircle2 className="h-8 w-8 text-emerald-500 mx-auto" />
         <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
           Password updated
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Redirecting to your NET CS JRF dashboard...
+          Redirecting to your PrepOrbit workspace...
         </p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 shadow-sm space-y-6">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-[var(--card)] p-6 sm:p-8 shadow-md shadow-slate-900/5 space-y-6">
       <div>
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
           Set a new password
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Choose a strong password for your personal tracker account.
+          Choose a strong password for your PrepOrbit account.
         </p>
       </div>
 
@@ -162,7 +162,7 @@ export function ResetPasswordForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min 6 characters"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-700 dark:focus:border-blue-500"
             />
           </div>
         </div>
@@ -185,7 +185,7 @@ export function ResetPasswordForm({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Repeat new password"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] pl-9 pr-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-700 dark:focus:border-blue-500"
             />
           </div>
         </div>
@@ -193,7 +193,7 @@ export function ResetPasswordForm({
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] hover:brightness-110 text-white px-4 py-2.5 text-sm font-semibold shadow-sm transition-all disabled:opacity-50"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           Update Password

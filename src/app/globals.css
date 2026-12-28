@@ -4,24 +4,28 @@
 
 :root {
   --background: #f8fafc;
-  --foreground: #0f172a;
+  --foreground: #0b162c;
   --surface: #ffffff;
   --card: #ffffff;
   --surface-muted: #f1f5f9;
   --border-subtle: #e2e8f0;
   --border: #e2e8f0;
-  --accent: #4f46e5;
+  --navy: #0b1f3b;
+  --accent: #1d4ed8;
+  --accent-gold: #d97706;
 }
 
 .dark {
-  --background: #090d16;
+  --background: #070d19;
   --foreground: #f1f5f9;
-  --surface: #111827;
-  --card: #111827;
+  --surface: #0f172a;
+  --card: #0f172a;
   --surface-muted: #1e293b;
-  --border-subtle: #1f2937;
-  --border: #1f2937;
-  --accent: #6366f1;
+  --border-subtle: #1e293b;
+  --border: #1e293b;
+  --navy: #0f2547;
+  --accent: #3b82f6;
+  --accent-gold: #f59e0b;
 }
 
 @theme inline {
@@ -40,6 +44,11 @@ body {
 
 * {
   border-color: var(--border-subtle);
+}
+
+::selection {
+  background-color: rgba(29, 78, 216, 0.16);
+  color: inherit;
 }
 
 /* Custom subtle scrollbars */

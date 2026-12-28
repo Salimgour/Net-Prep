@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NET CS JRF TRACKER 2027",
+  title: {
+    default: "PrepOrbit — Plan Smart. Prepare Deep. Achieve More.",
+    template: "%s | PrepOrbit",
+  },
   description:
-    "Multi-user SaaS UGC NET & JRF Computer Science (Paper 2) study planning platform for June 2027.",
+    "A modern personalized competitive exam preparation platform. Your personal space for structured learning, progress tracking and exam readiness.",
 };
 
 export default function RootLayout({

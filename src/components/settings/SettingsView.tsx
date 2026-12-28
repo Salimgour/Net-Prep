@@ -240,7 +240,7 @@ export function SettingsView() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `net-cs-jrf-tracker-2027-backup-${todayISO || "export"}.json`;
+    link.download = `preporbit-backup-${todayISO || "export"}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -608,7 +608,7 @@ export function SettingsView() {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] px-4 py-2 text-xs font-semibold text-white hover:brightness-110 transition-all"
             >
               <Save className="h-4 w-4" />
               Save Settings
@@ -697,9 +697,9 @@ export function SettingsView() {
           <Card className="p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <User className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <User className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Account &amp; Profile
+                  PrepOrbit Account &amp; Profile
                 </h2>
               </div>
               <button
@@ -899,8 +899,8 @@ export function SettingsView() {
               JSON Backup &amp; Restore
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Your tracker data is stored securely in your private Supabase cloud account.
-              Export a JSON snapshot anytime or import a previous local backup file.
+              Your PrepOrbit workspace is stored securely in your private Supabase cloud account.
+              Export a JSON snapshot anytime or import a previous PrepOrbit / tracker backup file.
             </p>
 
             {importError && (
@@ -913,7 +913,7 @@ export function SettingsView() {
               <button
                 type="button"
                 onClick={handleExportJSON}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#0b1f3b] via-[#153e75] to-[#1d4ed8] px-3.5 py-2 text-xs font-semibold text-white hover:brightness-110 transition-all"
               >
                 <Download className="h-4 w-4" />
                 Export JSON Backup

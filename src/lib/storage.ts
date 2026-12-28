@@ -553,15 +553,20 @@ export function saveTrackerState(state: TrackerState): void {
 }
 
 export interface BackupEnvelope {
-  app: "NET CS JRF TRACKER 2027";
+  app: "PrepOrbit" | "NET CS JRF TRACKER 2027";
   exportedAt: string;
   schemaVersion: number;
   data: TrackerState;
 }
 
+const SUPPORTED_BACKUP_APPS = new Set([
+  "PrepOrbit",
+  "NET CS JRF TRACKER 2027",
+]);
+
 export function createBackupJSON(state: TrackerState): string {
   const envelope: BackupEnvelope = {
-    app: "NET CS JRF TRACKER 2027",
+    app: "PrepOrbit",
     exportedAt: new Date().toISOString(),
     schemaVersion: CURRENT_SCHEMA_VERSION,
     data: state,
@@ -587,7 +592,10 @@ export function parseBackupJSON(jsonText: string): {
     let exportedAt: string | undefined;
 
     if ("data" in parsed && isPlainObject(parsed.data)) {
-      if ("app" in parsed && parsed.app !== "NET CS JRF TRACKER 2027") {
+      if (
+        "app" in parsed &&
+        (typeof parsed.app !== "string" || !SUPPORTED_BACKUP_APPS.has(parsed.app))
+      ) {
         return {
           ok: false,
           error: "This backup file belongs to a different application.",
