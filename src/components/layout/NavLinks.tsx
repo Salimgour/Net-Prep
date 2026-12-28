@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   RotateCcw,
   Settings,
+  Sparkles,
 } from "lucide-react";
 
 export interface NavItem {
@@ -59,6 +60,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Revision Manager",
     shortLabel: "Revision",
     icon: RotateCcw,
+  },
+  {
+    href: "/ai-coach",
+    label: "AI Study Coach",
+    shortLabel: "AI Coach",
+    icon: Sparkles,
   },
   {
     href: "/settings",

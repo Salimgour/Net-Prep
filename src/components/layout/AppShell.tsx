@@ -270,13 +270,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-900/95"
         aria-label="Mobile quick navigation"
       >
-        {[
-          NAV_ITEMS[0],
-          NAV_ITEMS[1],
-          NAV_ITEMS[3],
-          NAV_ITEMS[4],
-          NAV_ITEMS[6],
-        ].map((item) => {
+        {["/", "/roadmap", "/study-log", "/ai-coach", "/revision"]
+          .map((href) => NAV_ITEMS.find((item) => item.href === href))
+          .filter((item): item is (typeof NAV_ITEMS)[number] => Boolean(item))
+          .map((item) => {
           const Icon = item.icon;
           const isActive =
             item.href === "/"

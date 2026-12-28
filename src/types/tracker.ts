@@ -136,6 +136,7 @@ export interface StudySettings {
   examTargetLabel: string; // default "UGC NET & JRF — June 2027"
   examTargetDate: string; // default 2027-06-15
   theme: ThemePreference;
+  geminiModel: string; // default "gemini-2.5-flash"
 }
 
 export interface TrackerState {

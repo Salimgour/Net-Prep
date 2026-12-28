@@ -43,9 +43,16 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons, and Rec
    - Schedule revisions from roadmap topics or custom entries with spaced-repetition presets (`+1d`, `+3d`, `+7d`, `+15d`, `+30d`)
    - Separate Overdue, Due Today, Upcoming Pending, and Completed sections
 
-8. **Settings & Data Backup (`/settings`)**
+8. **AI Study Coach (`/ai-coach`)**
+   - Powered by Google Gemini (`@google/genai`)
+   - Analyzes your live 120-day roadmap completion, study logs, PYQ accuracy, numerical mastery gaps, mock test weak topics, and revision queue
+   - Produces structured readiness reports, priority weak-area diagnoses, 3–5 day action plans, and one-click revision scheduling plus multi-turn coach chat
+   - Supports either `GEMINI_API_KEY` on Vercel / `.env.local` or an optional personal API key stored in browser `localStorage` via Settings
+
+9. **Settings & Data Backup (`/settings`)**
    - Edit daily study target, PYQ target, weekly mock target, prep start date, exam target, and theme (`Light` / `Dark` / `System`)
-   - Export and import validated JSON backups
+   - Configure Gemini API key (optional BYOK) and Gemini model (`gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-2.5-flash-lite`, or custom) with live connection test
+   - Export and import validated JSON backups (personal API keys are excluded from JSON exports)
    - Two-step confirmed reset of all local data
 
 ---
@@ -54,8 +61,9 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons, and Rec
 
 ```text
 src/
-├── app/                     # Next.js App Router pages
+├── app/                     # Next.js App Router pages & API routes (/api/ai/*)
 ├── components/
+│   ├── ai-coach/            # Gemini AI Progress & Weak-Topic Coach UI
 │   ├── dashboard/           # Dashboard, charts, and prep calendar
 │   ├── layout/              # Responsive desktop sidebar & mobile navigation
 │   ├── mock-tests/          # Mock tests form, charts & weak-topic analytics
@@ -94,7 +102,12 @@ src/
 # 1. Install dependencies
 npm install
 
-# 2. Start the development server
+# 2. (Optional) Configure Gemini AI Coach server key
+cp .env.example .env.local
+# Add GEMINI_API_KEY=... from https://aistudio.google.com/apikey
+# (Or skip this step and enter your key directly in the app's Settings page)
+
+# 3. Start the development server
 npm run dev
 ```
 
@@ -119,12 +132,13 @@ All 120 daily syllabus topics are separated cleanly from UI components in [`src/
 
 ## Deploying to Vercel
 
-This app requires no backend or environment variables and is ready for zero-config Vercel deployment:
+This app requires no database and is ready for Vercel deployment:
 
 1. Push this repository to GitHub, GitLab, or Bitbucket.
 2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
 3. Keep the default **Next.js** framework preset (`npm run build`).
-4. Click **Deploy**.
+4. *(Optional for AI Coach)* Under **Environment Variables**, add `GEMINI_API_KEY` from Google AI Studio (or configure a personal key directly in Settings after deploying).
+5. Click **Deploy**.
 
 Alternatively, deploy directly via the Vercel CLI:
 

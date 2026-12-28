@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS: StudySettings = {
   examTargetLabel: "UGC NET & JRF — June 2027",
   examTargetDate: "2027-06-15",
   theme: "system",
+  geminiModel: "gemini-2.5-flash",
 };
 
 export function createDefaultState(): TrackerState {
@@ -114,6 +115,9 @@ export function sanitizeTrackerState(raw: unknown): TrackerState {
       DEFAULT_SETTINGS.examTargetDate
     ),
     theme,
+    geminiModel:
+      sanitizeString(rawSettings.geminiModel, DEFAULT_SETTINGS.geminiModel).trim() ||
+      DEFAULT_SETTINGS.geminiModel,
   };
 
   // Roadmap Progress

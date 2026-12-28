@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -11,6 +11,7 @@ import {
   Clock,
   Flame,
   ListTodo,
+  Sparkles,
   Target,
   TrendingUp,
 } from "lucide-react";
@@ -30,6 +31,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useTracker } from "@/context/TrackerContext";
 import { ROADMAP_BY_ID, ROADMAP_DATA } from "@/data/roadmap";
+import { loadAiCoachCache } from "@/lib/ai-storage";
 import {
   diffDaysISO,
   formatMinutesToHours,
@@ -130,6 +132,8 @@ export function DashboardView() {
   const todayPyqMins = studyMetrics.todayLog?.pyqMinutes ?? 0;
   const todayRevMins = studyMetrics.todayLog?.revisionMinutes ?? 0;
 
+  const [aiCache] = useState(() => loadAiCoachCache());
+
   const upcomingRevisions = useMemo(() => {
     return [
       ...revisionBuckets.overdue,
@@ -153,6 +157,13 @@ export function DashboardView() {
               Log Today&apos;s Study
             </Link>
             <Link
+              href="/ai-coach"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              AI Coach
+            </Link>
+            <Link
               href="/roadmap"
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
@@ -162,6 +173,34 @@ export function DashboardView() {
           </>
         }
       />
+
+      {/* AI Study Coach Banner */}
+      <Card className="border-indigo-200/80 bg-indigo-50/40 p-4 dark:border-indigo-900/60 dark:bg-indigo-950/20">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
+              <Sparkles className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                Gemini AI Progress & Weak-Topic Coach
+              </p>
+              <p className="mt-0.5 text-xs text-slate-700 dark:text-slate-300">
+                {aiCache.analysis
+                  ? aiCache.analysis.readinessSummary
+                  : "Get personalized analysis of your syllabus pace, PYQ accuracy, numerical gaps, and mock weak topics."}
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/ai-coach"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            <span>{aiCache.analysis ? "View Coaching Report" : "Open AI Coach"}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </Card>
 
       {/* Top KPI Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
