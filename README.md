@@ -1,0 +1,134 @@
+# NET CS JRF TRACKER 2027
+
+A personal **UGC NET & JRF (Computer Science and Applications)** preparation dashboard and daily progress tracker targeting the **June 2027** examination.
+
+Built with Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons, and Recharts, with full offline-capable persistence via browser `localStorage` and JSON backup export/import.
+
+---
+
+## Key Features
+
+1. **Dashboard (`/`)**
+   - Overall syllabus completion percentage & `completed / 120` topic counter
+   - Study streak tracker, total study hours, total PYQs solved, and average PYQ accuracy
+   - Daily targets breakdown (Concept 90m, Numerical 60m, PYQ 60m, Revision 30m — 4h total, 20 PYQs/day, 40–50 weekly mock Qs)
+   - Interactive weekly study hours chart (Recharts) & subject-wise syllabus progress chart
+   - Today's pending tasks with quick checkboxes & upcoming revision alerts
+   - Interactive Jan–Apr 2027 preparation calendar
+
+2. **Daily Roadmap (`/roadmap`)**
+   - Complete 120-day schedule from **January 1, 2027 to April 30, 2027**
+   - Filter by month, subject, status (`Not Started` / `In Progress` / `Completed`), numerical importance (`High` / `Medium` / `Low`), and search query
+   - Switch between **List View** and **Calendar View**
+   - Per-day learning objectives, 4 task checkboxes (Concept, Numerical, PYQ, Revision), notes field, auto/manual status, and one-click revision scheduling
+
+3. **Subject Progress (`/subjects`)**
+   - Cards for all 12 UGC NET CS subjects (DBMS, OS, CN, DSA, Discrete Math, TOC, Compiler Design, COA, Software Engineering, Programming Languages, AI, Computer Graphics)
+   - Completed vs remaining topic lists with direct completion toggles and numerical mastery counts
+
+4. **Daily Study Log (`/study-log`)**
+   - Log daily concept, numerical, PYQ, and revision minutes plus questions solved & correct answers
+   - Real-time calculation of total study time, PYQ accuracy, daily goal completion, weekly totals, and monthly totals
+   - Full edit/delete history and 7-day stacked study chart
+
+5. **Numerical Tracker (`/numericals`)**
+   - Curated high-weightage numerical topics across all subjects
+   - Track status (`Not Started` / `Practicing` / `Strong`), increment question counts (`+1`, `+5`, `+10`), and add custom numerical topics
+
+6. **Mock Tests (`/mock-tests`)**
+   - Record test scores, attempted/correct/incorrect counts, and weak topics with input validation
+   - Score trend and accuracy trend charts plus recurring weak-topic aggregation with one-click revision scheduling
+
+7. **Revision Manager (`/revision`)**
+   - Schedule revisions from roadmap topics or custom entries with spaced-repetition presets (`+1d`, `+3d`, `+7d`, `+15d`, `+30d`)
+   - Separate Overdue, Due Today, Upcoming Pending, and Completed sections
+
+8. **Settings & Data Backup (`/settings`)**
+   - Edit daily study target, PYQ target, weekly mock target, prep start date, exam target, and theme (`Light` / `Dark` / `System`)
+   - Export and import validated JSON backups
+   - Two-step confirmed reset of all local data
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/                     # Next.js App Router pages
+├── components/
+│   ├── dashboard/           # Dashboard, charts, and prep calendar
+│   ├── layout/              # Responsive desktop sidebar & mobile navigation
+│   ├── mock-tests/          # Mock tests form, charts & weak-topic analytics
+│   ├── numericals/          # Numerical practice tracker
+│   ├── revision/            # Revision manager
+│   ├── roadmap/             # Daily roadmap list & monthly calendar
+│   ├── settings/            # Targets, theme, JSON backup & reset
+│   ├── study-log/           # Daily study logger & totals
+│   ├── subjects/            # 12-subject progress cards
+│   └── ui/                  # Shared Card, Badge, Modal, ProgressBar, ChartCard
+├── context/
+│   └── TrackerContext.tsx   # Central React Context + localStorage sync + theme
+├── data/
+│   ├── numericals.ts        # Editable high-importance numerical topics
+│   ├── roadmap.ts           # Editable Jan–Apr 2027 120-day syllabus data
+│   └── subjects.ts          # 12 subject definitions & colors
+├── lib/
+│   ├── date.ts              # Local calendar date & streak utilities
+│   ├── metrics.ts           # Derived syllabus, study, mock, and revision analytics
+│   └── storage.ts           # localStorage persistence & JSON backup validation
+└── types/
+    └── tracker.ts           # TypeScript interfaces
+```
+
+---
+
+## Local Development Setup
+
+### Prerequisites
+- Node.js `20.9+` (or `22+` / `23+`)
+- npm `10+`
+
+### Installation & Run
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Start the development server
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Production Build & Lint Check
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+npm run start
+```
+
+---
+
+## Editing the Roadmap Data
+
+All 120 daily syllabus topics are separated cleanly from UI components in [`src/data/roadmap.ts`](src/data/roadmap.ts), subject metadata lives in [`src/data/subjects.ts`](src/data/subjects.ts), and high-weightage numerical practice topics live in [`src/data/numericals.ts`](src/data/numericals.ts). You can update topics, learning objectives, or numerical importance tags directly in those files without touching any UI code.
+
+---
+
+## Deploying to Vercel
+
+This app requires no backend or environment variables and is ready for zero-config Vercel deployment:
+
+1. Push this repository to GitHub, GitLab, or Bitbucket.
+2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
+3. Keep the default **Next.js** framework preset (`npm run build`).
+4. Click **Deploy**.
+
+Alternatively, deploy directly via the Vercel CLI:
+
+```bash
+npm i -g vercel
+vercel --prod
+```

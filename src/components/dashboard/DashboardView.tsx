@@ -1,0 +1,548 @@
+"use client";
+
+import React, { useMemo } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  ArrowRight,
+  BookOpenCheck,
+  CalendarClock,
+  CheckCircle2,
+  Clock,
+  Flame,
+  ListTodo,
+  Target,
+  TrendingUp,
+} from "lucide-react";
+import { PrepCalendar } from "@/components/dashboard/PrepCalendar";
+import {
+  SubjectProgressChart,
+  WeeklyStudyChart,
+} from "@/components/dashboard/StudyCharts";
+import {
+  ImportanceBadge,
+  PriorityBadge,
+  StatusBadge,
+  SubjectBadge,
+} from "@/components/ui/Badge";
+import { Card, PageHeader, StatCard } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { useTracker } from "@/context/TrackerContext";
+import { ROADMAP_BY_ID, ROADMAP_DATA } from "@/data/roadmap";
+import {
+  diffDaysISO,
+  formatMinutesToHours,
+  formatReadableDate,
+} from "@/lib/date";
+import {
+  getAllSubjectsProgress,
+  getDefaultRoadmapProgressItem,
+  getMockTestStats,
+  getOverallRoadmapStats,
+  getRevisionBuckets,
+  getRoadmapItemStatus,
+  getStudyMetrics,
+} from "@/lib/metrics";
+
+export function DashboardView() {
+  const {
+    state,
+    todayISO,
+    toggleRoadmapCheckbox,
+    toggleRevisionComplete,
+  } = useTracker();
+
+  const roadmapStats = useMemo(
+    () => getOverallRoadmapStats(state.roadmapProgress),
+    [state.roadmapProgress]
+  );
+
+  const subjectSummaries = useMemo(
+    () =>
+      getAllSubjectsProgress(
+        state.roadmapProgress,
+        state.numericalProgress,
+        state.customNumericalTopics
+      ),
+    [
+      state.roadmapProgress,
+      state.numericalProgress,
+      state.customNumericalTopics,
+    ]
+  );
+
+  const studyMetrics = useMemo(
+    () => getStudyMetrics(state.studyLogs, todayISO, state.settings),
+    [state.studyLogs, todayISO, state.settings]
+  );
+
+  const revisionBuckets = useMemo(
+    () => getRevisionBuckets(state.revisions, todayISO),
+    [state.revisions, todayISO]
+  );
+
+  const mockStats = useMemo(
+    () => getMockTestStats(state.mockTests, todayISO),
+    [state.mockTests, todayISO]
+  );
+
+  // Resolve active roadmap topic for Today (or next uncompleted topic if today is outside Jan-Apr 2027)
+  const activeTopicInfo = useMemo(() => {
+    const exactToday = todayISO ? ROADMAP_BY_ID[todayISO] : undefined;
+    if (exactToday) {
+      return { topic: exactToday, mode: "today" as const };
+    }
+    const firstPending =
+      ROADMAP_DATA.find(
+        (item) => getRoadmapItemStatus(item.id, state.roadmapProgress) !== "Completed"
+      ) ?? ROADMAP_DATA[0];
+    const isBeforeStart =
+      todayISO && state.settings.prepStartDate
+        ? todayISO < state.settings.prepStartDate
+        : false;
+    return {
+      topic: firstPending,
+      mode: isBeforeStart ? ("upcoming-start" as const) : ("next-pending" as const),
+    };
+  }, [todayISO, state.roadmapProgress, state.settings.prepStartDate]);
+
+  const activeProgress =
+    state.roadmapProgress[activeTopicInfo.topic.id] ??
+    getDefaultRoadmapProgressItem();
+  const activeStatus = getRoadmapItemStatus(
+    activeTopicInfo.topic.id,
+    state.roadmapProgress
+  );
+
+  const daysUntilStart = useMemo(() => {
+    if (!todayISO || !state.settings.prepStartDate) return 0;
+    return diffDaysISO(todayISO, state.settings.prepStartDate);
+  }, [todayISO, state.settings.prepStartDate]);
+
+  const daysUntilExam = useMemo(() => {
+    if (!todayISO || !state.settings.examTargetDate) return 0;
+    return diffDaysISO(todayISO, state.settings.examTargetDate);
+  }, [todayISO, state.settings.examTargetDate]);
+
+  const todayConceptMins = studyMetrics.todayLog?.conceptMinutes ?? 0;
+  const todayNumMins = studyMetrics.todayLog?.numericalMinutes ?? 0;
+  const todayPyqMins = studyMetrics.todayLog?.pyqMinutes ?? 0;
+  const todayRevMins = studyMetrics.todayLog?.revisionMinutes ?? 0;
+
+  const upcomingRevisions = useMemo(() => {
+    return [
+      ...revisionBuckets.overdue,
+      ...revisionBuckets.dueToday,
+      ...revisionBuckets.upcoming,
+    ].slice(0, 6);
+  }, [revisionBuckets]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Preparation Dashboard"
+        description={`${state.settings.examTargetLabel} · Track syllabus mastery, daily targets, PYQ accuracy, and revisions.`}
+        actions={
+          <>
+            <Link
+              href="/study-log"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
+            >
+              <Clock className="h-3.5 w-3.5" />
+              Log Today&apos;s Study
+            </Link>
+            <Link
+              href="/roadmap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+              Open Roadmap
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </>
+        }
+      />
+
+      {/* Top KPI Grid */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <Card className="p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Overall Syllabus Completion
+              </p>
+              <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+                {roadmapStats.percent}%
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                {roadmapStats.completed} / {roadmapStats.total} topics completed
+                {roadmapStats.inProgress > 0
+                  ? ` · ${roadmapStats.inProgress} in progress`
+                  : ""}
+              </p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+              <BookOpenCheck className="h-5 w-5" />
+            </div>
+          </div>
+          <div className="mt-3">
+            <ProgressBar value={roadmapStats.percent} heightClass="h-2" />
+          </div>
+        </Card>
+
+        <StatCard
+          title="Study Streak"
+          value={`${studyMetrics.currentStreak} ${
+            studyMetrics.currentStreak === 1 ? "day" : "days"
+          }`}
+          subtitle={`Longest streak: ${studyMetrics.longestStreak} days`}
+          icon={<Flame className="h-5 w-5" />}
+          accent="amber"
+          trend={
+            studyMetrics.todayMinutes > 0
+              ? `Today logged: ${formatMinutesToHours(studyMetrics.todayMinutes)}`
+              : "Log today's session to maintain streak"
+          }
+        />
+
+        <StatCard
+          title="Total Study Hours"
+          value={`${studyMetrics.totalHours} hrs`}
+          subtitle={`This week: ${formatMinutesToHours(
+            studyMetrics.thisWeekMinutes
+          )} · Month: ${formatMinutesToHours(studyMetrics.thisMonthMinutes)}`}
+          icon={<Clock className="h-5 w-5" />}
+          accent="blue"
+        />
+
+        <StatCard
+          title="Total PYQs Solved"
+          value={studyMetrics.totalQuestionsSolved}
+          subtitle={`Today: ${studyMetrics.todayQuestions} / ${state.settings.dailyPyqTarget} goal`}
+          icon={<Target className="h-5 w-5" />}
+          accent="emerald"
+        />
+
+        <StatCard
+          title="Average PYQ Accuracy"
+          value={
+            studyMetrics.averagePyqAccuracy !== null
+              ? `${studyMetrics.averagePyqAccuracy}%`
+              : "—"
+          }
+          subtitle={
+            studyMetrics.totalQuestionsSolved > 0
+              ? `${studyMetrics.totalCorrectAnswers} correct out of ${studyMetrics.totalQuestionsSolved}`
+              : "Log PYQ sessions to track accuracy"
+          }
+          icon={<TrendingUp className="h-5 w-5" />}
+          accent="indigo"
+        />
+
+        <StatCard
+          title="Mock Tests & Exam Timeline"
+          value={
+            mockStats.totalTests > 0
+              ? `${mockStats.avgScorePct}% avg`
+              : daysUntilExam >= 0
+                ? `${daysUntilExam}d left`
+                : "Target Set"
+          }
+          subtitle={
+            mockStats.totalTests > 0
+              ? `${mockStats.totalTests} tests · Best ${mockStats.bestScorePct}% · This week ${mockStats.thisWeekQuestionsAttempted}/${state.settings.weeklyMockQuestionTarget} Qs`
+              : daysUntilStart > 0
+                ? `Roadmap begins in ${daysUntilStart}d (${formatReadableDate(
+                    state.settings.prepStartDate
+                  )})`
+                : `Weekly mock goal: ${state.settings.weeklyMockQuestionTarget} Qs`
+          }
+          icon={<CalendarClock className="h-5 w-5" />}
+          accent="slate"
+        />
+      </div>
+
+      {/* Today's Date & Daily Targets + Today's Pending Tasks */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Today's Targets */}
+        <Card className="p-4 sm:p-5 lg:col-span-5">
+          <div className="mb-4 flex items-start justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Today&apos;s Date & Targets
+              </p>
+              <h2 className="mt-0.5 text-base font-bold text-slate-900 dark:text-slate-100">
+                {todayISO ? formatReadableDate(todayISO, true) : "—"}
+              </h2>
+            </div>
+            <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+              {studyMetrics.todayGoalPercent}% of daily goal
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <ProgressBar
+              value={todayConceptMins}
+              max={Math.max(1, state.settings.conceptTargetMinutes)}
+              showLabel
+              label={`Concept Learning (${todayConceptMins} / ${state.settings.conceptTargetMinutes} min)`}
+              colorClass="bg-indigo-600 dark:bg-indigo-500"
+            />
+            <ProgressBar
+              value={todayNumMins}
+              max={Math.max(1, state.settings.numericalTargetMinutes)}
+              showLabel
+              label={`Numerical Practice (${todayNumMins} / ${state.settings.numericalTargetMinutes} min)`}
+              colorClass="bg-sky-600 dark:bg-sky-500"
+            />
+            <ProgressBar
+              value={todayPyqMins}
+              max={Math.max(1, state.settings.pyqTargetMinutes)}
+              showLabel
+              label={`PYQ Practice (${todayPyqMins} / ${state.settings.pyqTargetMinutes} min)`}
+              colorClass="bg-emerald-600 dark:bg-emerald-500"
+            />
+            <ProgressBar
+              value={todayRevMins}
+              max={Math.max(1, state.settings.revisionTargetMinutes)}
+              showLabel
+              label={`Revision / Error Notebook (${todayRevMins} / ${state.settings.revisionTargetMinutes} min)`}
+              colorClass="bg-amber-500 dark:bg-amber-400"
+            />
+            <ProgressBar
+              value={studyMetrics.todayQuestions}
+              max={Math.max(1, state.settings.dailyPyqTarget)}
+              showLabel
+              label={`Daily PYQ Target (${studyMetrics.todayQuestions} / ${state.settings.dailyPyqTarget} questions)`}
+              colorClass="bg-violet-600 dark:bg-violet-500"
+            />
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/50">
+            <span className="text-slate-600 dark:text-slate-300">
+              Daily total:{" "}
+              <strong className="text-slate-900 dark:text-slate-100">
+                {formatMinutesToHours(studyMetrics.todayMinutes)}
+              </strong>{" "}
+              / {formatMinutesToHours(state.settings.dailyStudyTargetMinutes)}
+            </span>
+            <span className="text-slate-500 dark:text-slate-400">
+              Weekly Mock: {mockStats.thisWeekQuestionsAttempted}/
+              {state.settings.weeklyMockQuestionTarget} Qs
+            </span>
+          </div>
+        </Card>
+
+        {/* Today's Pending Tasks */}
+        <Card className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-7">
+          <div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ListTodo className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  {activeTopicInfo.mode === "today"
+                    ? "Today's Pending Tasks"
+                    : activeTopicInfo.mode === "upcoming-start"
+                      ? `Next Scheduled Topic (${formatReadableDate(
+                          activeTopicInfo.topic.date
+                        )})`
+                      : `Next Pending Topic (${formatReadableDate(
+                          activeTopicInfo.topic.date
+                        )})`}
+                </h2>
+              </div>
+              <StatusBadge status={activeStatus} />
+            </div>
+
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex flex-wrap items-center gap-2">
+                <SubjectBadge
+                  subject={activeTopicInfo.topic.primarySubject}
+                  label={activeTopicInfo.topic.subjectLabel}
+                />
+                <ImportanceBadge level={activeTopicInfo.topic.numericalImportance} />
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {formatReadableDate(activeTopicInfo.topic.date, true)}
+                </span>
+              </div>
+
+              <h3 className="mt-2.5 text-base font-bold text-slate-900 dark:text-slate-100">
+                {activeTopicInfo.topic.topic}
+              </h3>
+
+              <ul className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                {activeTopicInfo.topic.learningObjectives.map((obj, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-indigo-500" />
+                    <span>{obj}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Quick Interactive Checkboxes */}
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {(
+                  [
+                    { key: "conceptDone", label: "Concept" },
+                    { key: "numericalDone", label: "Numerical" },
+                    { key: "pyqDone", label: "PYQ" },
+                    { key: "revisionDone", label: "Revision" },
+                  ] as const
+                ).map((task) => {
+                  const checked = activeProgress[task.key];
+                  return (
+                    <button
+                      key={task.key}
+                      type="button"
+                      onClick={() =>
+                        toggleRoadmapCheckbox(activeTopicInfo.topic.id, task.key)
+                      }
+                      className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+                        checked
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                      }`}
+                    >
+                      <CheckCircle2
+                        className={`h-4 w-4 shrink-0 ${
+                          checked
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-slate-300 dark:text-slate-600"
+                        }`}
+                      />
+                      <span>{task.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>
+              Pending daily target items:{" "}
+              {[
+                !activeProgress.conceptDone && "Concept",
+                !activeProgress.numericalDone && "Numerical",
+                !activeProgress.pyqDone && "PYQ",
+                !activeProgress.revisionDone && "Revision",
+              ]
+                .filter(Boolean)
+                .join(", ") || "All 4 tasks completed!"}
+            </span>
+            <Link
+              href="/roadmap"
+              className="font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+            >
+              View all 120 days →
+            </Link>
+          </div>
+        </Card>
+      </div>
+
+      {/* Charts Row */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <WeeklyStudyChart
+          data={studyMetrics.weeklyChartData}
+          dailyTargetMinutes={state.settings.dailyStudyTargetMinutes}
+        />
+        <SubjectProgressChart subjects={subjectSummaries} />
+      </div>
+
+      {/* Upcoming Revisions & Preparation Calendar */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <Card className="p-4 sm:p-5 xl:col-span-4">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Upcoming Revision Topics
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {revisionBuckets.overdue.length} overdue ·{" "}
+                {revisionBuckets.dueToday.length} due today
+              </p>
+            </div>
+            <Link
+              href="/revision"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+            >
+              Manage →
+            </Link>
+          </div>
+
+          {upcomingRevisions.length === 0 ? (
+            <EmptyState
+              icon={<CalendarClock className="h-5 w-5" />}
+              title="No pending revisions"
+              description="Schedule spaced revisions from the Roadmap or Revision Manager."
+              action={
+                <Link
+                  href="/revision"
+                  className="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                >
+                  Add Revision
+                </Link>
+              }
+            />
+          ) : (
+            <div className="space-y-2.5">
+              {upcomingRevisions.map((item) => {
+                const isOverdue = todayISO && item.scheduledDate < todayISO;
+                const isDueToday = todayISO && item.scheduledDate === todayISO;
+                return (
+                  <div
+                    key={item.id}
+                    className={`flex items-start justify-between gap-2.5 rounded-lg border p-3 ${
+                      isOverdue
+                        ? "border-rose-200 bg-rose-50/50 dark:border-rose-900/60 dark:bg-rose-950/30"
+                        : isDueToday
+                          ? "border-amber-200 bg-amber-50/50 dark:border-amber-900/60 dark:bg-amber-950/30"
+                          : "border-slate-200/80 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-800/40"
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                          {item.subject}
+                        </span>
+                        <PriorityBadge priority={item.priority} />
+                        {isOverdue && (
+                          <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                            <AlertCircle className="h-3 w-3" />
+                            Overdue
+                          </span>
+                        )}
+                        {isDueToday && (
+                          <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                            Due Today
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {item.topic}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        Due {formatReadableDate(item.scheduledDate)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleRevisionComplete(item.id)}
+                      className="shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-emerald-400 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-600 dark:hover:text-emerald-400"
+                    >
+                      Done
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+
+        <div className="xl:col-span-8">
+          <PrepCalendar />
+        </div>
+      </div>
+    </div>
+  );
+}
