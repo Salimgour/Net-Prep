@@ -39,6 +39,10 @@ This guide walks through configuring **Supabase PostgreSQL**, **Row Level Securi
 3. Next, run [`supabase/migrations/0002_seed_default_roadmap_template.sql`](supabase/migrations/0002_seed_default_roadmap_template.sql).
    - Seeds the shared 181-day **January 1 – June 30, 2027 UGC NET CS (Paper 2) & JRF** default template (`ugc-net-cs-2027-default`).
    - When new users sign up, they can copy this template into their personal account (`user_roadmaps` + `user_roadmap_topics`), reschedule dates, or delete/edit topics without affecting the shared template or other users.
+4. Next, run [`supabase/migrations/0003_learning_platform_schema.sql`](supabase/migrations/0003_learning_platform_schema.sql).
+   - Creates the modular reusable learning platform schema (`learning_tracks`, `learning_modules`, `learning_lessons`, `learning_problems`, `user_problem_progress`, `user_learning_notes`, `user_learning_sessions`) with strict `auth.uid() = user_id` RLS policies on all personal tables and read-only `SELECT` policies on shared catalog tables.
+5. Finally, run [`supabase/migrations/0004_seed_java_dsa_100.sql`](supabase/migrations/0004_seed_java_dsa_100.sql).
+   - Seeds the **DSA Practice** (`java-dsa-100`) track with 10 modules, 10 guided Java primers, and 100 unique curated LeetCode/GeeksforGeeks problems.
 
 ---
 

@@ -13,7 +13,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { NAV_ITEMS } from "@/components/layout/NavLinks";
+import { NAV_ITEMS, NAV_SECTIONS } from "@/components/layout/NavLinks";
 import { OnboardingAndMigrationBanner } from "@/components/onboarding/OnboardingAndMigrationBanner";
 import { PrepOrbitLogo } from "@/components/ui/PrepOrbitLogo";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -72,48 +72,69 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const renderNavItems = (onNavigate?: () => void) => (
-    <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Main navigation">
-      {NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const isActive =
-          item.href === "/"
-            ? pathname === "/"
-            : pathname.startsWith(item.href);
+    <nav
+      className="flex-1 overflow-y-auto px-3 py-4 space-y-5"
+      aria-label="Main navigation"
+    >
+      {NAV_SECTIONS.map((section) => {
+        const items = NAV_ITEMS.filter((item) => item.section === section);
+        if (items.length === 0) return null;
 
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
-              isActive
-                ? "bg-blue-50/90 text-[#0b1f3b] ring-1 ring-blue-200/80 dark:bg-blue-950/60 dark:text-blue-200 dark:ring-blue-800/60"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
-            }`}
-          >
-            <span className="flex items-center gap-3">
-              <Icon
-                className={`h-4 w-4 shrink-0 ${
-                  isActive
-                    ? "text-amber-600 dark:text-amber-400"
-                    : "text-slate-400 dark:text-slate-500"
-                }`}
-              />
-              <span>{item.label}</span>
-            </span>
+          <div key={section} className="space-y-1">
+            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              {section}
+            </p>
+            {items.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href);
 
-            {item.href === "/revision" && urgentRevisionCount > 0 && (
-              <span
-                className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${
-                  revisionCounts.overdue.length > 0
-                    ? "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
-                    : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                }`}
-              >
-                {urgentRevisionCount}
-              </span>
-            )}
-          </Link>
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                    isActive
+                      ? "bg-blue-50/90 text-[#0b1f3b] ring-1 ring-blue-200/80 dark:bg-blue-950/60 dark:text-blue-200 dark:ring-blue-800/60"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        isActive
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-slate-400 dark:text-slate-500"
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+
+                  {item.badge && (
+                    <span className="ml-2 inline-flex items-center rounded-md border border-blue-200/80 bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-800 dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300">
+                      {item.badge}
+                    </span>
+                  )}
+
+                  {item.href === "/revision" && urgentRevisionCount > 0 && (
+                    <span
+                      className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${
+                        revisionCounts.overdue.length > 0
+                          ? "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
+                          : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                      }`}
+                    >
+                      {urgentRevisionCount}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
         );
       })}
     </nav>
@@ -274,7 +295,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {activeNav.label}
               </p>
               <p className="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
-                {state.settings.examTargetLabel}
+                {activeNav.section === "Skill Tracks"
+                  ? "Java Coding Track · Reusable Skill Roadmap"
+                  : state.settings.examTargetLabel}
                 {hydrated && todayISO
                   ? ` · ${formatReadableDate(todayISO, true)}`
                   : ""}
@@ -362,7 +385,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white/95 px-1 py-1.5 backdrop-blur-md lg:hidden dark:border-slate-800 dark:bg-slate-900/95"
         aria-label="Mobile quick navigation"
       >
-        {["/", "/roadmap", "/study-log", "/ai-coach", "/revision"]
+        {["/", "/roadmap", "/dsa", "/study-log", "/ai-coach"]
           .map((href) => NAV_ITEMS.find((item) => item.href === href))
           .filter((item): item is (typeof NAV_ITEMS)[number] => Boolean(item))
           .map((item) => {

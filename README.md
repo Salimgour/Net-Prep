@@ -39,7 +39,13 @@ PrepOrbit is your personal space for structured learning, progress tracking and 
    - Uses strictly server-side `GEMINI_API_KEY` (never exposed in frontend code)
    - Reads only the authenticated user's Supabase data on the server and saves coaching reports & chat history in `ai_coach_history`
 
-7. **Subject Progress, Study Logs, Numericals, Mock Tests & Revisions**
+7. **Modular Coding & Skill Tracks (`/dsa` — Java DSA Practice)**
+   - Completely separate from the NET CS JRF panel, powered by reusable multi-track catalog tables (`learning_tracks`, `learning_modules`, `learning_lessons`, `learning_problems`) and per-user isolated progress (`user_problem_progress`, `user_learning_notes`, `user_learning_sessions`)
+   - Ships with **100 curated beginner-to-intermediate Java DSA problems** across 10 modules (Arrays, Strings, Searching & Sorting, Recursion & Backtracking, Linked Lists, Stacks & Queues, Hashing, Binary Trees & BST, Heaps & Priority Queues, Greedy & Basic DP)
+   - Dedicated problem detail pages (`/dsa/[slug]`) featuring prerequisites, original summaries, official LeetCode/GeeksforGeeks links, 3 progressive hints, optimal Java reference solutions, personal notes/scratchpad, attempt & time tracking, favourites, and weekly targets
+   - Extensible track registry (`src/data/tracks/registry.ts`) ready for future Java, Python, SQL, Web Development, and Aptitude roadmaps
+
+8. **Subject Progress, Study Logs, Numericals, Mock Tests & Revisions**
    - Preserves all core CS Paper 2 trackers: 12-subject progress (`/subjects`), daily study logs (`/study-log`), numerical mastery (`/numericals`), May & June mock tests (`/mock-tests`), and 1st/2nd revision analytics (`/revision`)
 
 ---
@@ -51,20 +57,24 @@ src/
 ├── proxy.ts                         # Next.js 16 server-side route & API session guard
 ├── app/
 │   ├── (auth)/                      # Public auth pages (/login, /signup, /forgot-password, /reset-password)
-│   ├── (protected)/                 # Server-guarded workspace layout + all app pages
+│   ├── (protected)/                 # Server-guarded workspace layout + NET CS & JRF + /dsa coding tracks
 │   ├── auth/callback & auth/confirm # OAuth PKCE & email OTP verification handlers
-│   └── api/                         # Authenticated route handlers (/api/tracker/*, /api/ai/*, /api/auth/logout)
-├── components/                      # PrepOrbit UI views, branding logo, diagnostics, onboarding & auth forms
-├── context/TrackerContext.tsx       # Authenticated state, optimistic UI + cloud API sync
-├── data/                            # Static CS subject definitions, numerical topics, Jan–Jun 2027 defaults
+│   └── api/                         # Authenticated route handlers (/api/tracker/*, /api/learning/*, /api/ai/*, /api/auth/logout)
+├── components/                      # PrepOrbit UI views, reusable learning panels (/dsa), onboarding & auth forms
+├── context/TrackerContext.tsx       # Authenticated NET CS state, optimistic UI + cloud API sync
+├── data/
+│   ├── roadmap.ts, subjects.ts      # Static CS subject definitions, numerical topics, Jan–Jun 2027 defaults
+│   └── tracks/                      # Modular learning track registry & 100 Java DSA problems (m01..m10)
 ├── lib/
-│   ├── supabase/                    # env, browser/server clients, DAL, proxy helper & safe migration logic
-│   ├── metrics.ts & ai-context.ts   # Per-user derived analytics parameterized by user's roadmap topics
+│   ├── supabase/                    # env, browser/server clients, DALs (tracker + learning), proxy & migration
+│   ├── metrics.ts, learning-metrics.ts, ai-context.ts
 │   └── storage.ts                   # Sanitizers, JSON backup & localStorage legacy detector
-└── types/                           # TypeScript domain & AI coach interfaces
+└── types/                           # TypeScript domain, learning platform & AI coach interfaces
 supabase/migrations/
 ├── 0001_init_multi_user_saas.sql    # 10 personal tables + RLS policies + shared template + signup trigger
-└── 0002_seed_default_roadmap_template.sql  # 181-day default UGC NET CS Paper 2 Jan–Jun 2027 seed
+├── 0002_seed_default_roadmap_template.sql  # 181-day default UGC NET CS Paper 2 Jan–Jun 2027 seed
+├── 0003_learning_platform_schema.sql # Reusable learning tracks schema (7 tables + RLS policies)
+└── 0004_seed_java_dsa_100.sql       # Java DSA track seed (10 modules, 10 lessons, 100 problems)
 ```
 
 ---
