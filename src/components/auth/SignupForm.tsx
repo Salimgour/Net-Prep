@@ -12,11 +12,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getSiteUrl, getSupabaseConfig } from "@/lib/supabase/env";
+import {
+  getSiteUrl,
+  resolveSupabaseConfig,
+  type SupabasePublicConfig,
+} from "@/lib/supabase/env";
 
-export function SignupForm() {
+export function SignupForm({
+  initialSupabaseConfig,
+}: {
+  initialSupabaseConfig?: SupabasePublicConfig;
+}) {
   const router = useRouter();
-  const { configured } = getSupabaseConfig();
+  const supabaseConfig = resolveSupabaseConfig(initialSupabaseConfig);
+  const { configured } = supabaseConfig;
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -37,7 +46,7 @@ export function SignupForm() {
     setErrorMsg(null);
     setOauthLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
+      const supabase = createSupabaseBrowserClient(supabaseConfig);
       const siteUrl = getSiteUrl(window.location.origin);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -86,7 +95,7 @@ export function SignupForm() {
 
     setLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
+      const supabase = createSupabaseBrowserClient(supabaseConfig);
       const siteUrl = getSiteUrl(window.location.origin);
       const { data, error } = await supabase.auth.signUp({
         email: trimmedEmail,
@@ -163,7 +172,8 @@ export function SignupForm() {
       {!configured && (
         <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3.5 text-xs text-amber-900 dark:text-amber-200">
           Configure <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-          <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> first.
+          <code className="font-mono">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> (or{" "}
+          <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>) first.
         </div>
       )}
 

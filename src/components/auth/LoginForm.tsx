@@ -5,9 +5,17 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getSiteUrl, getSupabaseConfig } from "@/lib/supabase/env";
+import {
+  getSiteUrl,
+  resolveSupabaseConfig,
+  type SupabasePublicConfig,
+} from "@/lib/supabase/env";
 
-export function LoginForm() {
+export function LoginForm({
+  initialSupabaseConfig,
+}: {
+  initialSupabaseConfig?: SupabasePublicConfig;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get("redirect");
@@ -20,7 +28,8 @@ export function LoginForm() {
   const urlError = searchParams.get("error");
   const urlNotice = searchParams.get("notice");
 
-  const { configured } = getSupabaseConfig();
+  const supabaseConfig = resolveSupabaseConfig(initialSupabaseConfig);
+  const { configured } = supabaseConfig;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,7 +50,7 @@ export function LoginForm() {
     setErrorMsg(null);
     setOauthLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
+      const supabase = createSupabaseBrowserClient(supabaseConfig);
       const siteUrl = getSiteUrl(window.location.origin);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -83,7 +92,7 @@ export function LoginForm() {
 
     setLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
+      const supabase = createSupabaseBrowserClient(supabaseConfig);
       const { error } = await supabase.auth.signInWithPassword({
         email: trimmedEmail,
         password,
@@ -115,7 +124,7 @@ export function LoginForm() {
     setResending(true);
     setErrorMsg(null);
     try {
-      const supabase = createSupabaseBrowserClient();
+      const supabase = createSupabaseBrowserClient(supabaseConfig);
       const siteUrl = getSiteUrl(window.location.origin);
       const { error } = await supabase.auth.resend({
         type: "signup",
@@ -156,8 +165,9 @@ export function LoginForm() {
           <p className="font-semibold">Supabase Setup Required</p>
           <p>
             Configure <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-            <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{" "}
-            <code className="font-mono">.env.local</code> or Vercel environment variables.
+            <code className="font-mono">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> (or{" "}
+            <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>) in{" "}
+            <code className="font-mono">.env.local</code> or Vercel environment variables, then redeploy.
           </p>
         </div>
       )}

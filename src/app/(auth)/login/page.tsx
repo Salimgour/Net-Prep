@@ -1,16 +1,5 @@
-import { Suspense } from "react";
-import { LoginForm } from "@/components/auth/LoginForm";
+import { AuthRuntimePage } from "@/components/auth/AuthRuntimePage";
 
 export default function LoginPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center text-sm text-slate-500">
-          Loading sign-in form...
-        </div>
-      }
-    >
-      <LoginForm />
-    </Suspense>
-  );
+  return <AuthRuntimePage mode="login" loadingText="Loading sign-in form..." />;
 }

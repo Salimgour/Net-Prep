@@ -3,13 +3,24 @@
 import { AlertCircle, CheckCircle2, Loader2, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getSupabaseConfig } from "@/lib/supabase/env";
+import {
+  resolveSupabaseConfig,
+  type SupabasePublicConfig,
+} from "@/lib/supabase/env";
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm({
+  initialSupabaseConfig,
+}: {
+  initialSupabaseConfig?: SupabasePublicConfig;
+}) {
   const router = useRouter();
-  const { configured } = getSupabaseConfig();
+  const supabaseConfig = useMemo(
+    () => resolveSupabaseConfig(initialSupabaseConfig),
+    [initialSupabaseConfig]
+  );
+  const { configured } = supabaseConfig;
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -22,7 +33,7 @@ export function ResetPasswordForm() {
   useEffect(() => {
     if (!configured) return;
     let active = true;
-    const supabase = createSupabaseBrowserClient();
+    const supabase = createSupabaseBrowserClient(supabaseConfig);
     supabase.auth.getUser().then(({ data }) => {
       if (!active) return;
       setHasSession(Boolean(data.user));
@@ -31,7 +42,7 @@ export function ResetPasswordForm() {
     return () => {
       active = false;
     };
-  }, [configured]);
+  }, [configured, supabaseConfig]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -48,7 +59,7 @@ export function ResetPasswordForm() {
 
     setLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
+      const supabase = createSupabaseBrowserClient(supabaseConfig);
       const { error } = await supabase.auth.updateUser({ password });
       if (error) {
         setErrorMsg(error.message);

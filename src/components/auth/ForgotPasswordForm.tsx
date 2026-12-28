@@ -4,10 +4,19 @@ import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Mail } from "lucide-reac
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { getSiteUrl, getSupabaseConfig } from "@/lib/supabase/env";
+import {
+  getSiteUrl,
+  resolveSupabaseConfig,
+  type SupabasePublicConfig,
+} from "@/lib/supabase/env";
 
-export function ForgotPasswordForm() {
-  const { configured } = getSupabaseConfig();
+export function ForgotPasswordForm({
+  initialSupabaseConfig,
+}: {
+  initialSupabaseConfig?: SupabasePublicConfig;
+}) {
+  const supabaseConfig = resolveSupabaseConfig(initialSupabaseConfig);
+  const { configured } = supabaseConfig;
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -28,7 +37,7 @@ export function ForgotPasswordForm() {
     setErrorMsg(null);
     setLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
+      const supabase = createSupabaseBrowserClient(supabaseConfig);
       const siteUrl = getSiteUrl(window.location.origin);
       const { error } = await supabase.auth.resetPasswordForEmail(trimmed, {
         redirectTo: `${siteUrl}/auth/callback?next=/reset-password`,

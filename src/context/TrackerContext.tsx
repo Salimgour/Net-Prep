@@ -20,6 +20,7 @@ import {
   type LegacyLocalDetectionResult,
 } from "@/lib/storage";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import type { SupabasePublicConfig } from "@/lib/supabase/env";
 import type { MigrationConflictMode } from "@/lib/supabase/migration";
 import type {
   AiCoachHistoryPayload,
@@ -256,9 +257,11 @@ function makeDefaultFallbackPayload(): UserTrackerBootstrapPayload {
 export function TrackerProvider({
   children,
   initialPayload,
+  supabaseConfig,
 }: {
   children: React.ReactNode;
   initialPayload?: UserTrackerBootstrapPayload;
+  supabaseConfig?: SupabasePublicConfig;
 }) {
   const router = useRouter();
   const basePayload = initialPayload ?? makeDefaultFallbackPayload();
@@ -1254,7 +1257,7 @@ export function TrackerProvider({
   const signOut = useCallback(async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      const supabase = createSupabaseBrowserClient();
+      const supabase = createSupabaseBrowserClient(supabaseConfig);
       await supabase.auth.signOut();
     } catch {
       // ignore client cleanup error
@@ -1262,7 +1265,7 @@ export function TrackerProvider({
       router.replace("/login");
       router.refresh();
     }
-  }, [router]);
+  }, [router, supabaseConfig]);
 
   const value = useMemo<TrackerContextValue>(
     () => ({

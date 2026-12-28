@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { TrackerProvider } from "@/context/TrackerContext";
+import { getSupabaseConfig } from "@/lib/supabase/env";
 import { getAuthenticatedServerContext } from "@/lib/supabase/server";
 import { loadUserTrackerPayload } from "@/lib/supabase/tracker-dal";
 
@@ -17,9 +18,13 @@ async function ProtectedWorkspaceGate({
   }
 
   const initialPayload = await loadUserTrackerPayload(auth.supabase, auth.user);
+  const supabaseConfig = getSupabaseConfig();
 
   return (
-    <TrackerProvider initialPayload={initialPayload}>
+    <TrackerProvider
+      initialPayload={initialPayload}
+      supabaseConfig={supabaseConfig}
+    >
       <AppShell>{children}</AppShell>
     </TrackerProvider>
   );
