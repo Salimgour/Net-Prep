@@ -20,12 +20,6 @@ import { Card, PageHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useTracker } from "@/context/TrackerContext";
 import { buildCoachSnapshot } from "@/lib/ai-context";
-import {
-  clearAiCoachCache,
-  loadAiCoachCache,
-  loadSavedGeminiKey,
-  saveAiCoachCache,
-} from "@/lib/ai-storage";
 import { addDaysISO, formatReadableDate } from "@/lib/date";
 import { AiChatMessage, AiCoachAnalysis, CoachSuggestedRevision } from "@/types/ai";
 
@@ -91,10 +85,14 @@ function formatFormattedReply(text: string): React.ReactNode {
 }
 
 export function AiCoachView() {
-  const { state, todayISO, addRevisionItem } = useTracker();
+  const {
+    state,
+    aiHistory,
+    updateAiHistoryState,
+    todayISO,
+    addRevisionItem,
+  } = useTracker();
 
-  const [cache, setCache] = useState(() => loadAiCoachCache());
-  const [savedKey] = useState(() => loadSavedGeminiKey());
   const [serverKeyConfigured, setServerKeyConfigured] = useState<boolean | null>(
     null
   );
@@ -128,15 +126,12 @@ export function AiCoachView() {
     [state, todayISO]
   );
 
-  const hasAnyKey = Boolean(savedKey.trim()) || serverKeyConfigured === true;
+  const hasAnyKey = serverKeyConfigured === true;
   const activeModel = state.settings.geminiModel || "gemini-2.5-flash";
 
-  const updateCache = (next: {
-    analysis: AiCoachAnalysis | null;
-    chatHistory: AiChatMessage[];
-  }) => {
-    setCache(next);
-    saveAiCoachCache(next);
+  const cache = {
+    analysis: aiHistory.latestAnalysis,
+    chatHistory: aiHistory.chatMessages,
   };
 
   const handleGenerateAnalysis = async () => {
@@ -149,8 +144,7 @@ export function AiCoachView() {
         body: JSON.stringify({
           mode: "analyze",
           model: activeModel,
-          apiKeyOverride: savedKey.trim() || undefined,
-          snapshot,
+          todayISO,
         }),
       });
       const data = (await res.json()) as {
@@ -162,9 +156,9 @@ export function AiCoachView() {
         return;
       }
       setAddedRevisions({});
-      updateCache({
-        analysis: data.analysis,
-        chatHistory: cache.chatHistory,
+      updateAiHistoryState({
+        latestAnalysis: data.analysis,
+        chatMessages: aiHistory.chatMessages,
       });
     } catch {
       setErrorMsg("Network error while contacting Gemini API route.");
@@ -182,10 +176,10 @@ export function AiCoachView() {
 
     const userMsg = createChatMessage("user", promptText);
 
-    const optimisticHistory = [...cache.chatHistory, userMsg];
-    updateCache({
-      analysis: cache.analysis,
-      chatHistory: optimisticHistory,
+    const optimisticHistory = [...aiHistory.chatMessages, userMsg];
+    updateAiHistoryState({
+      latestAnalysis: aiHistory.latestAnalysis,
+      chatMessages: optimisticHistory,
     });
 
     setChatLoading(true);
@@ -196,13 +190,8 @@ export function AiCoachView() {
         body: JSON.stringify({
           mode: "chat",
           model: activeModel,
-          apiKeyOverride: savedKey.trim() || undefined,
           prompt: promptText,
-          history: cache.chatHistory.map((m) => ({
-            role: m.role,
-            text: m.text,
-          })),
-          snapshot,
+          todayISO,
         }),
       });
 
@@ -214,9 +203,9 @@ export function AiCoachView() {
 
       const modelMsg = createChatMessage("model", data.reply);
 
-      updateCache({
-        analysis: cache.analysis,
-        chatHistory: [...optimisticHistory, modelMsg],
+      updateAiHistoryState({
+        latestAnalysis: aiHistory.latestAnalysis,
+        chatMessages: [...optimisticHistory, modelMsg],
       });
     } catch {
       setErrorMsg("Network error while sending message to Gemini Coach.");
@@ -265,12 +254,15 @@ export function AiCoachView() {
     }
   };
 
-  const handleClearChat = () => {
-    if (cache.analysis) {
-      updateCache({ analysis: cache.analysis, chatHistory: [] });
-    } else {
-      clearAiCoachCache();
-      setCache({ analysis: null, chatHistory: [] });
+  const handleClearChat = async () => {
+    try {
+      await fetch("/api/ai/coach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "clear-history" }),
+      });
+    } finally {
+      updateAiHistoryState({ latestAnalysis: null, chatMessages: [] });
     }
   };
 
@@ -280,7 +272,7 @@ export function AiCoachView() {
     <div className="space-y-6">
       <PageHeader
         title="AI Progress & Weak-Topic Coach"
-        description="Powered by Google Gemini — analyzes your roadmap progress, study logs, numerical gaps, and mock tests to suggest targeted revisions."
+        description="Powered by server-side Google Gemini — privately analyzes only your authenticated study data and persists coaching history in Supabase."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Link
@@ -288,7 +280,7 @@ export function AiCoachView() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <Settings className="h-3.5 w-3.5" />
-              Configure Key
+              Select Model
             </Link>
             <button
               type="button"
@@ -328,16 +320,14 @@ export function AiCoachView() {
               {hasAnyKey ? (
                 <>
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  {savedKey.trim()
-                    ? "Using Settings Gemini Key"
-                    : "Using Server GEMINI_API_KEY"}
+                  Server GEMINI_API_KEY Active
                 </>
               ) : serverKeyConfigured === null ? (
                 "Checking Gemini status..."
               ) : (
                 <>
                   <AlertCircle className="h-3.5 w-3.5" />
-                  Gemini API key needed (Settings or .env.local)
+                  Server GEMINI_API_KEY Not Configured
                 </>
               )}
             </span>
@@ -372,19 +362,13 @@ export function AiCoachView() {
         <Card className="border-amber-200 bg-amber-50/60 p-4 dark:border-amber-900/60 dark:bg-amber-950/25">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-xs text-amber-900 dark:text-amber-200">
-              <p className="font-semibold">Gemini API Key Not Detected</p>
+              <p className="font-semibold">Server GEMINI_API_KEY Not Configured</p>
               <p className="mt-1">
-                Add <code className="font-mono font-semibold">GEMINI_API_KEY</code> in
-                Vercel Environment Variables / <code className="font-mono">.env.local</code>,
-                or paste your free Google AI Studio API key directly in Settings.
+                Set <code className="font-mono font-semibold">GEMINI_API_KEY</code> in
+                Vercel Environment Variables or <code className="font-mono">.env.local</code>{" "}
+                so AI Coach requests run securely on the server without exposing API keys in browser code.
               </p>
             </div>
-            <Link
-              href="/settings"
-              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700"
-            >
-              Go to Settings
-            </Link>
           </div>
         </Card>
       )}

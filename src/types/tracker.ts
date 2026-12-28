@@ -36,11 +36,41 @@ export type RoadmapMonthKey =
   | "2027-03"
   | "2027-04"
   | "2027-05"
-  | "2027-06";
+  | "2027-06"
+  | string;
+
+export type WeekdayCode = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
+
+export type SubjectPriority = "High" | "Medium" | "Low";
+
+export interface UserProfile {
+  id: string;
+  userId: string;
+  email: string;
+  fullName: string;
+  avatarUrl: string | null;
+  targetExam: string;
+}
+
+export interface UserRoadmap {
+  id: string;
+  userId: string;
+  title: string;
+  description: string;
+  sourceTemplateId: string | null;
+  isActive: boolean;
+  startDate: string;
+  endDate: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
 export interface RoadmapTopic {
-  /** ISO date string YYYY-MM-DD (also serves as stable unique ID) */
+  /** Stable topic key (e.g. YYYY-MM-DD or custom key) */
   id: string;
+  /** Database UUID in user_roadmap_topics when persisted in Supabase */
+  dbId?: string;
+  roadmapId?: string;
   date: string;
   month: RoadmapMonthKey;
   /** Display label for the day (subject name or combined mock label) */
@@ -55,6 +85,7 @@ export interface RoadmapTopic {
   /** Target PYQ / mock questions for this day (defaults to settings.dailyPyqTarget if omitted) */
   pyqTarget?: number;
   isMockOrRevisionDay?: boolean;
+  sortOrder?: number;
 }
 
 export interface RoadmapProgressItem {
@@ -100,6 +131,19 @@ export interface NumericalTopicProgress {
   questionsPracticed: number;
   lastPracticedDate?: string;
   notes?: string;
+}
+
+export interface PyqProgressRecord {
+  id?: string;
+  topicKey: string;
+  roadmapTopicId?: string | null;
+  subject: string;
+  targetQuestions: number;
+  solvedQuestions: number;
+  correctQuestions: number;
+  completed: boolean;
+  lastPracticedDate?: string | null;
+  notes: string;
 }
 
 export interface MockTestEntry {
@@ -149,19 +193,28 @@ export interface StudySettings {
   dailyPyqTarget: number; // default 20
   weeklyMockQuestionTarget: number; // default 45 (40-50)
   prepStartDate: string; // default 2027-01-01
-  examTargetLabel: string; // default "UGC NET CS & JRF — June 2027"
+  examTargetLabel: string; // default "UGC NET CS (Paper 2) & JRF — June 2027"
   /** Optional exact official exam date YYYY-MM-DD; empty string when not yet announced */
   examTargetDate: string;
   theme: ThemePreference;
   geminiModel: string; // default "gemini-2.5-flash"
+  subjectPriorities: Partial<Record<SubjectName, SubjectPriority>>;
+  studyDays: WeekdayCode[];
+  restDays: WeekdayCode[];
+  migratedFromLocalAt?: string | null;
 }
 
 export interface TrackerState {
   schemaVersion: number;
+  profile: UserProfile | null;
+  roadmaps: UserRoadmap[];
+  activeRoadmapId: string | null;
+  roadmapTopics: RoadmapTopic[];
   roadmapProgress: Record<string, RoadmapProgressItem>;
   studyLogs: DailyStudyLog[];
   numericalProgress: Record<string, NumericalTopicProgress>;
   customNumericalTopics: NumericalTopicDefinition[];
+  pyqProgress: Record<string, PyqProgressRecord>;
   mockTests: MockTestEntry[];
   revisions: RevisionItem[];
   settings: StudySettings;

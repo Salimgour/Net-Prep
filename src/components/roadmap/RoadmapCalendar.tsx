@@ -3,42 +3,57 @@
 import React, { useMemo, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { RoadmapDayCard } from "@/components/roadmap/RoadmapDayCard";
-import { ROADMAP_BY_ID, ROADMAP_MONTHS } from "@/data/roadmap";
 import { useTracker } from "@/context/TrackerContext";
-import { getMonthGrid } from "@/lib/date";
-import { getRoadmapItemStatus } from "@/lib/metrics";
+import { getMonthGrid, getWeekdayCode } from "@/lib/date";
+import { getRoadmapItemStatus, getRoadmapMonthBuckets } from "@/lib/metrics";
 import { RoadmapMonthKey, RoadmapTopic } from "@/types/tracker";
-
-const MONTH_INDEX: Record<RoadmapMonthKey, number> = {
-  "2027-01": 1,
-  "2027-02": 2,
-  "2027-03": 3,
-  "2027-04": 4,
-  "2027-05": 5,
-  "2027-06": 6,
-};
 
 export function RoadmapCalendar({
   activeMonth,
   onChangeMonth,
   onScheduleRevision,
+  onEditTopic,
+  onDeleteTopic,
 }: {
   activeMonth: RoadmapMonthKey;
   onChangeMonth: (month: RoadmapMonthKey) => void;
   onScheduleRevision: (item: RoadmapTopic, defaultDate: string) => void;
+  onEditTopic?: (item: RoadmapTopic) => void;
+  onDeleteTopic?: (item: RoadmapTopic) => void;
 }) {
   const { state, todayISO } = useTracker();
-  const [selectedId, setSelectedId] = useState<string>(`${activeMonth}-01`);
 
-  const grid = useMemo(
-    () => getMonthGrid(2027, MONTH_INDEX[activeMonth]),
-    [activeMonth]
+  const monthBuckets = useMemo(
+    () => getRoadmapMonthBuckets(state.roadmapTopics),
+    [state.roadmapTopics]
+  );
+
+  const topicsByDate = useMemo(() => {
+    const map = new Map<string, RoadmapTopic>();
+    for (const t of state.roadmapTopics) {
+      if (!map.has(t.date)) map.set(t.date, t);
+    }
+    return map;
+  }, [state.roadmapTopics]);
+
+  const [selectedId, setSelectedId] = useState<string>("");
+
+  const grid = useMemo(() => {
+    const [yrStr, moStr] = activeMonth.split("-");
+    const year = Number(yrStr) || 2027;
+    const month1To12 = Number(moStr) || 1;
+    return getMonthGrid(year, month1To12);
+  }, [activeMonth]);
+
+  const monthTopics = useMemo(
+    () => state.roadmapTopics.filter((t) => t.month === activeMonth),
+    [state.roadmapTopics, activeMonth]
   );
 
   const effectiveSelected =
-    ROADMAP_BY_ID[selectedId]?.month === activeMonth
-      ? ROADMAP_BY_ID[selectedId]
-      : ROADMAP_BY_ID[`${activeMonth}-01`];
+    monthTopics.find((t) => t.id === selectedId) ?? monthTopics[0] ?? null;
+
+  const activeMeta = monthBuckets.find((m) => m.key === activeMonth);
 
   return (
     <div className="space-y-4">
@@ -46,21 +61,22 @@ export function RoadmapCalendar({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {ROADMAP_MONTHS.find((m) => m.key === activeMonth)?.label} —{" "}
-              {ROADMAP_MONTHS.find((m) => m.key === activeMonth)?.subtitle}
+              {activeMeta?.label ?? activeMonth} —{" "}
+              {activeMeta?.subtitle ?? "Schedule"}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Select a calendar day below to update checkboxes, notes, and status.
+              Select a calendar day below to update checkboxes, notes, reschedule, or status.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {ROADMAP_MONTHS.map((m) => (
+            {monthBuckets.map((m) => (
               <button
                 key={m.key}
                 type="button"
                 onClick={() => {
                   onChangeMonth(m.key);
-                  setSelectedId(`${m.key}-01`);
+                  const first = state.roadmapTopics.find((t) => t.month === m.key);
+                  setSelectedId(first?.id ?? "");
                 }}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   activeMonth === m.key
@@ -88,11 +104,37 @@ export function RoadmapCalendar({
           ))}
 
           {grid.days.map((dateISO) => {
-            const topic = ROADMAP_BY_ID[dateISO];
-            if (!topic) return null;
-            const status = getRoadmapItemStatus(dateISO, state.roadmapProgress);
-            const isSelected = effectiveSelected?.id === dateISO;
+            const topic = topicsByDate.get(dateISO);
             const dayNum = Number(dateISO.slice(8, 10));
+            const weekday = getWeekdayCode(dateISO);
+            const isRestDay = weekday
+              ? state.settings.restDays.includes(weekday)
+              : false;
+
+            if (!topic) {
+              return (
+                <div
+                  key={dateISO}
+                  className={`flex min-h-14 flex-col justify-between rounded-lg border border-dashed p-1.5 text-left sm:min-h-20 sm:p-2 ${
+                    isRestDay
+                      ? "border-amber-200/70 bg-amber-50/30 dark:border-amber-900/40 dark:bg-amber-950/15"
+                      : "border-slate-200/70 bg-slate-50/30 dark:border-slate-800/60 dark:bg-slate-900/30"
+                  }`}
+                >
+                  <span className="text-xs font-medium text-slate-400 tabular-nums">
+                    {dayNum}
+                  </span>
+                  {isRestDay && (
+                    <span className="hidden text-[9px] text-amber-600/80 dark:text-amber-400/70 sm:inline">
+                      Rest Day
+                    </span>
+                  )}
+                </div>
+              );
+            }
+
+            const status = getRoadmapItemStatus(topic.id, state.roadmapProgress);
+            const isSelected = effectiveSelected?.id === topic.id;
 
             let bgClass =
               "border-slate-200 bg-white hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900";
@@ -108,7 +150,7 @@ export function RoadmapCalendar({
               <button
                 key={dateISO}
                 type="button"
-                onClick={() => setSelectedId(dateISO)}
+                onClick={() => setSelectedId(topic.id)}
                 className={`flex min-h-14 flex-col justify-between rounded-lg border p-1.5 text-left transition-colors sm:min-h-20 sm:p-2 ${bgClass} ${
                   isSelected
                     ? "ring-2 ring-indigo-600 ring-offset-1 dark:ring-indigo-400 dark:ring-offset-slate-900"
@@ -150,6 +192,8 @@ export function RoadmapCalendar({
           item={effectiveSelected}
           isHighlighted
           onScheduleRevision={onScheduleRevision}
+          onEditTopic={onEditTopic}
+          onDeleteTopic={onDeleteTopic}
         />
       )}
     </div>

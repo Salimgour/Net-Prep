@@ -4,6 +4,7 @@ import { SUBJECTS } from "@/data/subjects";
 import {
   addDaysISO,
   diffDaysISO,
+  formatMonthLabel,
   formatShortDate,
   getLastNDaysISO,
   getWeekDatesISO,
@@ -58,20 +59,21 @@ export function getRoadmapItemStatus(
 }
 
 export function getOverallRoadmapStats(
-  progressMap: Record<string, RoadmapProgressItem>
+  progressMap: Record<string, RoadmapProgressItem>,
+  topics: RoadmapTopic[] = ROADMAP_DATA
 ) {
   let completed = 0;
   let inProgress = 0;
   let notStarted = 0;
 
-  for (const topic of ROADMAP_DATA) {
+  for (const topic of topics) {
     const status = getRoadmapItemStatus(topic.id, progressMap);
     if (status === "Completed") completed++;
     else if (status === "In Progress") inProgress++;
     else notStarted++;
   }
 
-  const total = ROADMAP_DATA.length;
+  const total = topics.length;
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   return {
@@ -94,11 +96,29 @@ export interface MonthlyRoadmapProgressItem {
   percent: number;
 }
 
+export function getRoadmapMonthBuckets(topics: RoadmapTopic[] = ROADMAP_DATA) {
+  const defaultMap = new Map(ROADMAP_MONTHS.map((m) => [m.key, m]));
+  const distinctKeys = Array.from(new Set(topics.map((t) => t.month))).sort();
+  return distinctKeys.map((key) => {
+    const preset = defaultMap.get(key);
+    if (preset) return preset;
+    const label = formatMonthLabel(key);
+    return {
+      key,
+      label,
+      shortLabel: label.split(" ")[0] || key,
+      subtitle: "Custom Schedule",
+    };
+  });
+}
+
 export function getMonthlyRoadmapProgress(
-  progressMap: Record<string, RoadmapProgressItem>
+  progressMap: Record<string, RoadmapProgressItem>,
+  topics: RoadmapTopic[] = ROADMAP_DATA
 ): MonthlyRoadmapProgressItem[] {
-  return ROADMAP_MONTHS.map((m) => {
-    const items = ROADMAP_DATA.filter((d) => d.month === m.key);
+  const buckets = getRoadmapMonthBuckets(topics);
+  return buckets.map((m) => {
+    const items = topics.filter((d) => d.month === m.key);
     let completed = 0;
     let inProgress = 0;
     for (const topic of items) {
@@ -167,15 +187,16 @@ export interface SubjectProgressSummary {
 export function getAllSubjectsProgress(
   progressMap: Record<string, RoadmapProgressItem>,
   numericalProgress: Record<string, NumericalTopicProgress>,
-  customNumericalTopics: NumericalTopicDefinition[] = []
+  customNumericalTopics: NumericalTopicDefinition[] = [],
+  topics: RoadmapTopic[] = ROADMAP_DATA
 ): SubjectProgressSummary[] {
   const allNumericals = [...CORE_NUMERICAL_TOPICS, ...customNumericalTopics];
 
   return SUBJECTS.map((meta) => {
-    const subjectTopics = ROADMAP_DATA.filter(
+    const subjectTopics = topics.filter(
       (t) => t.primarySubject === meta.name
     );
-    const mockCheckpoints = ROADMAP_DATA.filter(
+    const mockCheckpoints = topics.filter(
       (t) => t.isMockOrRevisionDay && t.subjectsCovered.includes(meta.name)
     );
 
@@ -634,13 +655,14 @@ export function getRevisionAnalytics(
   studyLogs: DailyStudyLog[],
   mockTests: MockTestEntry[],
   numericalProgress: Record<string, NumericalTopicProgress>,
-  customNumericalTopics: NumericalTopicDefinition[] = []
+  customNumericalTopics: NumericalTopicDefinition[] = [],
+  topics: RoadmapTopic[] = ROADMAP_DATA
 ) {
   let firstRevDone = 0;
   let secondRevDone = 0;
   const completedNeedingRevision: CompletedNeedingRevisionItem[] = [];
 
-  for (const topic of ROADMAP_DATA) {
+  for (const topic of topics) {
     const prog = progressMap[topic.id];
     const r1 = Boolean(prog?.revisionDone);
     const r2 = Boolean(prog?.secondRevisionDone);
@@ -661,7 +683,7 @@ export function getRevisionAnalytics(
     }
   }
 
-  const totalRoadmap = ROADMAP_DATA.length;
+  const totalRoadmap = topics.length;
   const firstRevPercent =
     totalRoadmap > 0 ? Math.round((firstRevDone / totalRoadmap) * 100) : 0;
   const secondRevPercent =

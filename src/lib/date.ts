@@ -120,6 +120,15 @@ export function getMonthGrid(year: number, month1To12: number): {
   return { leadingBlanks, days };
 }
 
+import type { WeekdayCode } from "@/types/tracker";
+
+export function getWeekdayCode(iso: string): WeekdayCode | null {
+  const parts = parseISODateParts(iso);
+  if (!parts) return null;
+  const utcDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+  return WEEKDAY_SHORT[utcDate.getUTCDay()] as WeekdayCode;
+}
+
 export function formatMinutesToHours(minutes: number): string {
   const safe = Math.max(0, Math.round(minutes));
   const hrs = Math.floor(safe / 60);

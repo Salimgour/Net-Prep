@@ -1,5 +1,4 @@
 import { CORE_NUMERICAL_TOPICS } from "@/data/numericals";
-import { ROADMAP_DATA } from "@/data/roadmap";
 import { diffDaysISO } from "@/lib/date";
 import {
   getAllSubjectsProgress,
@@ -17,11 +16,13 @@ export function buildCoachSnapshot(
   state: TrackerState,
   todayISO: string
 ): TrackerCoachSnapshot {
-  const roadmapStats = getOverallRoadmapStats(state.roadmapProgress);
+  const topics = state.roadmapTopics;
+  const roadmapStats = getOverallRoadmapStats(state.roadmapProgress, topics);
   const subjects = getAllSubjectsProgress(
     state.roadmapProgress,
     state.numericalProgress,
-    state.customNumericalTopics
+    state.customNumericalTopics,
+    topics
   );
   const studyMetrics = getStudyMetrics(state.studyLogs, todayISO, state.settings);
   const mockStats = getMockTestStats(state.mockTests, todayISO);
@@ -32,9 +33,10 @@ export function buildCoachSnapshot(
       ? diffDaysISO(todayISO, state.settings.examTargetDate)
       : null;
 
-  const nextTopics = ROADMAP_DATA.filter(
-    (item) => getRoadmapItemStatus(item.id, state.roadmapProgress) !== "Completed"
-  )
+  const nextTopics = topics
+    .filter(
+      (item) => getRoadmapItemStatus(item.id, state.roadmapProgress) !== "Completed"
+    )
     .slice(0, 8)
     .map((item) => ({
       date: item.date,
@@ -198,5 +200,21 @@ export function buildCoachSnapshot(
       completedCount: revisions.completed.length,
       urgentItems,
     },
+    schedulePreferences: {
+      studyDays: state.settings.studyDays ?? [],
+      restDays: state.settings.restDays ?? [],
+      highPrioritySubjects: Object.entries(state.settings.subjectPriorities ?? {})
+        .filter(([, p]) => p === "High")
+        .map(([subject]) => subject),
+    },
+    pyqProgressSummary: (() => {
+      const entries = Object.values(state.pyqProgress ?? {});
+      return {
+        trackedTopics: entries.length,
+        completedTopics: entries.filter((p) => p.completed).length,
+        totalSolved: entries.reduce((acc, p) => acc + (p.solvedQuestions || 0), 0),
+        totalCorrect: entries.reduce((acc, p) => acc + (p.correctQuestions || 0), 0),
+      };
+    })(),
   };
 }

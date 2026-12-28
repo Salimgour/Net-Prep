@@ -34,18 +34,20 @@ export function SubjectsView() {
       getAllSubjectsProgress(
         state.roadmapProgress,
         state.numericalProgress,
-        state.customNumericalTopics
+        state.customNumericalTopics,
+        state.roadmapTopics
       ),
     [
       state.roadmapProgress,
       state.numericalProgress,
       state.customNumericalTopics,
+      state.roadmapTopics,
     ]
   );
 
   const overall = useMemo(
-    () => getOverallRoadmapStats(state.roadmapProgress),
-    [state.roadmapProgress]
+    () => getOverallRoadmapStats(state.roadmapProgress, state.roadmapTopics),
+    [state.roadmapProgress, state.roadmapTopics]
   );
 
   const visibleSubjects = useMemo(() => {

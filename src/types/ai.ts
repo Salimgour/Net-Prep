@@ -137,4 +137,15 @@ export interface TrackerCoachSnapshot {
       status: "overdue" | "due-today" | "upcoming";
     }>;
   };
+  schedulePreferences?: {
+    studyDays: string[];
+    restDays: string[];
+    highPrioritySubjects: string[];
+  };
+  pyqProgressSummary?: {
+    trackedTopics: number;
+    completedTopics: number;
+    totalSolved: number;
+    totalCorrect: number;
+  };
 }

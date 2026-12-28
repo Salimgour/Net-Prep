@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -33,8 +33,6 @@ import { Card, PageHeader, StatCard } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useTracker } from "@/context/TrackerContext";
-import { ROADMAP_BY_ID, ROADMAP_DATA } from "@/data/roadmap";
-import { loadAiCoachCache } from "@/lib/ai-storage";
 import {
   diffDaysISO,
   formatMinutesToHours,
@@ -56,14 +54,15 @@ import {
 export function DashboardView() {
   const {
     state,
+    aiHistory,
     todayISO,
     toggleRoadmapCheckbox,
     toggleRevisionComplete,
   } = useTracker();
 
   const roadmapStats = useMemo(
-    () => getOverallRoadmapStats(state.roadmapProgress),
-    [state.roadmapProgress]
+    () => getOverallRoadmapStats(state.roadmapProgress, state.roadmapTopics),
+    [state.roadmapProgress, state.roadmapTopics]
   );
 
   const subjectSummaries = useMemo(
@@ -71,12 +70,14 @@ export function DashboardView() {
       getAllSubjectsProgress(
         state.roadmapProgress,
         state.numericalProgress,
-        state.customNumericalTopics
+        state.customNumericalTopics,
+        state.roadmapTopics
       ),
     [
       state.roadmapProgress,
       state.numericalProgress,
       state.customNumericalTopics,
+      state.roadmapTopics,
     ]
   );
 
@@ -96,8 +97,9 @@ export function DashboardView() {
   );
 
   const monthlyRoadmapProgress = useMemo(
-    () => getMonthlyRoadmapProgress(state.roadmapProgress),
-    [state.roadmapProgress]
+    () =>
+      getMonthlyRoadmapProgress(state.roadmapProgress, state.roadmapTopics),
+    [state.roadmapProgress, state.roadmapTopics]
   );
 
   const numericalMastery = useMemo(
@@ -117,7 +119,8 @@ export function DashboardView() {
         state.studyLogs,
         state.mockTests,
         state.numericalProgress,
-        state.customNumericalTopics
+        state.customNumericalTopics,
+        state.roadmapTopics
       ),
     [
       state.roadmapProgress,
@@ -126,19 +129,26 @@ export function DashboardView() {
       state.mockTests,
       state.numericalProgress,
       state.customNumericalTopics,
+      state.roadmapTopics,
     ]
   );
 
-  // Resolve active roadmap topic for Today (or next uncompleted topic if today is outside Jan-Apr 2027)
+  // Resolve active roadmap topic for Today (or next uncompleted topic in user's active roadmap)
   const activeTopicInfo = useMemo(() => {
-    const exactToday = todayISO ? ROADMAP_BY_ID[todayISO] : undefined;
+    const topics = state.roadmapTopics;
+    if (topics.length === 0) {
+      return { topic: null, mode: "empty" as const };
+    }
+    const exactToday = todayISO
+      ? topics.find((t) => t.date === todayISO)
+      : undefined;
     if (exactToday) {
       return { topic: exactToday, mode: "today" as const };
     }
     const firstPending =
-      ROADMAP_DATA.find(
+      topics.find(
         (item) => getRoadmapItemStatus(item.id, state.roadmapProgress) !== "Completed"
-      ) ?? ROADMAP_DATA[0];
+      ) ?? topics[0];
     const isBeforeStart =
       todayISO && state.settings.prepStartDate
         ? todayISO < state.settings.prepStartDate
@@ -147,15 +157,15 @@ export function DashboardView() {
       topic: firstPending,
       mode: isBeforeStart ? ("upcoming-start" as const) : ("next-pending" as const),
     };
-  }, [todayISO, state.roadmapProgress, state.settings.prepStartDate]);
+  }, [todayISO, state.roadmapTopics, state.roadmapProgress, state.settings.prepStartDate]);
 
-  const activeProgress =
-    state.roadmapProgress[activeTopicInfo.topic.id] ??
-    getDefaultRoadmapProgressItem();
-  const activeStatus = getRoadmapItemStatus(
-    activeTopicInfo.topic.id,
-    state.roadmapProgress
-  );
+  const activeProgress = activeTopicInfo.topic
+    ? state.roadmapProgress[activeTopicInfo.topic.id] ??
+      getDefaultRoadmapProgressItem()
+    : getDefaultRoadmapProgressItem();
+  const activeStatus = activeTopicInfo.topic
+    ? getRoadmapItemStatus(activeTopicInfo.topic.id, state.roadmapProgress)
+    : ("Not Started" as const);
 
   const daysUntilStart = useMemo(() => {
     if (!todayISO || !state.settings.prepStartDate) return 0;
@@ -172,7 +182,7 @@ export function DashboardView() {
   const todayPyqMins = studyMetrics.todayLog?.pyqMinutes ?? 0;
   const todayRevMins = studyMetrics.todayLog?.revisionMinutes ?? 0;
 
-  const [aiCache] = useState(() => loadAiCoachCache());
+  const latestAiAnalysis = aiHistory.latestAnalysis;
 
   const upcomingRevisions = useMemo(() => {
     return [
@@ -226,8 +236,8 @@ export function DashboardView() {
                 Gemini AI Progress & Weak-Topic Coach
               </p>
               <p className="mt-0.5 text-xs text-slate-700 dark:text-slate-300">
-                {aiCache.analysis
-                  ? aiCache.analysis.readinessSummary
+                {latestAiAnalysis
+                  ? latestAiAnalysis.readinessSummary
                   : "Get personalized analysis of your syllabus pace, PYQ accuracy, numerical gaps, and mock weak topics."}
               </p>
             </div>
@@ -236,7 +246,7 @@ export function DashboardView() {
             href="/ai-coach"
             className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
           >
-            <span>{aiCache.analysis ? "View Coaching Report" : "Open AI Coach"}</span>
+            <span>{latestAiAnalysis ? "View Coaching Report" : "Open AI Coach"}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -477,88 +487,103 @@ export function DashboardView() {
 
         {/* Today's Pending Tasks */}
         <Card className="flex flex-col justify-between p-4 sm:p-5 lg:col-span-7">
-          <div>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <ListTodo className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {activeTopicInfo.mode === "today"
-                    ? "Today's Pending Tasks"
-                    : activeTopicInfo.mode === "upcoming-start"
-                      ? `Next Scheduled Topic (${formatReadableDate(
-                          activeTopicInfo.topic.date
-                        )})`
-                      : `Next Pending Topic (${formatReadableDate(
-                          activeTopicInfo.topic.date
-                        )})`}
-                </h2>
-              </div>
-              <StatusBadge status={activeStatus} />
-            </div>
-
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-              <div className="flex flex-wrap items-center gap-2">
-                <SubjectBadge
-                  subject={activeTopicInfo.topic.primarySubject}
-                  label={activeTopicInfo.topic.subjectLabel}
-                />
-                <ImportanceBadge level={activeTopicInfo.topic.numericalImportance} />
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  {formatReadableDate(activeTopicInfo.topic.date, true)}
-                </span>
+          {activeTopicInfo.topic ? (
+            <div>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <ListTodo className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    {activeTopicInfo.mode === "today"
+                      ? "Today's Pending Tasks"
+                      : activeTopicInfo.mode === "upcoming-start"
+                        ? `Next Scheduled Topic (${formatReadableDate(
+                            activeTopicInfo.topic.date
+                          )})`
+                        : `Next Pending Topic (${formatReadableDate(
+                            activeTopicInfo.topic.date
+                          )})`}
+                  </h2>
+                </div>
+                <StatusBadge status={activeStatus} />
               </div>
 
-              <h3 className="mt-2.5 text-base font-bold text-slate-900 dark:text-slate-100">
-                {activeTopicInfo.topic.topic}
-              </h3>
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                <div className="flex flex-wrap items-center gap-2">
+                  <SubjectBadge
+                    subject={activeTopicInfo.topic.primarySubject}
+                    label={activeTopicInfo.topic.subjectLabel}
+                  />
+                  <ImportanceBadge level={activeTopicInfo.topic.numericalImportance} />
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    {formatReadableDate(activeTopicInfo.topic.date, true)}
+                  </span>
+                </div>
 
-              <ul className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-300">
-                {activeTopicInfo.topic.learningObjectives.map((obj, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-indigo-500" />
-                    <span>{obj}</span>
-                  </li>
-                ))}
-              </ul>
+                <h3 className="mt-2.5 text-base font-bold text-slate-900 dark:text-slate-100">
+                  {activeTopicInfo.topic.topic}
+                </h3>
 
-              {/* Quick Interactive Checkboxes */}
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {(
-                  [
-                    { key: "conceptDone", label: "Concept" },
-                    { key: "numericalDone", label: "Numerical" },
-                    { key: "pyqDone", label: "PYQ" },
-                    { key: "revisionDone", label: "Revision" },
-                  ] as const
-                ).map((task) => {
-                  const checked = activeProgress[task.key];
-                  return (
-                    <button
-                      key={task.key}
-                      type="button"
-                      onClick={() =>
-                        toggleRoadmapCheckbox(activeTopicInfo.topic.id, task.key)
-                      }
-                      className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
-                        checked
-                          ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                          : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                      }`}
-                    >
-                      <CheckCircle2
-                        className={`h-4 w-4 shrink-0 ${
+                <ul className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                  {activeTopicInfo.topic.learningObjectives.map((obj, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-indigo-500" />
+                      <span>{obj}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Quick Interactive Checkboxes */}
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {(
+                    [
+                      { key: "conceptDone", label: "Concept" },
+                      { key: "numericalDone", label: "Numerical" },
+                      { key: "pyqDone", label: "PYQ" },
+                      { key: "revisionDone", label: "Revision" },
+                    ] as const
+                  ).map((task) => {
+                    const checked = activeProgress[task.key];
+                    const topicId = activeTopicInfo.topic!.id;
+                    return (
+                      <button
+                        key={task.key}
+                        type="button"
+                        onClick={() => toggleRoadmapCheckbox(topicId, task.key)}
+                        className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                           checked
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-slate-300 dark:text-slate-600"
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                            : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                         }`}
-                      />
-                      <span>{task.label}</span>
-                    </button>
-                  );
-                })}
+                      >
+                        <CheckCircle2
+                          className={`h-4 w-4 shrink-0 ${
+                            checked
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-slate-300 dark:text-slate-600"
+                          }`}
+                        />
+                        <span>{task.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <EmptyState
+              icon={<ListTodo className="h-5 w-5" />}
+              title="No topics in your active roadmap yet"
+              description="Copy the default Jan–Jun 2027 NET CS template or add custom topics in Daily Roadmap."
+              action={
+                <Link
+                  href="/roadmap"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                >
+                  Open Roadmap
+                </Link>
+              }
+            />
+          )}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>

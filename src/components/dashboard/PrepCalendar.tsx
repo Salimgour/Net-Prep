@@ -5,48 +5,57 @@ import Link from "next/link";
 import { CalendarDays, ChevronRight } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { ImportanceBadge, StatusBadge, SubjectBadge } from "@/components/ui/Badge";
-import { ROADMAP_BY_ID, ROADMAP_MONTHS } from "@/data/roadmap";
 import { useTracker } from "@/context/TrackerContext";
 import { formatReadableDate, getMonthGrid } from "@/lib/date";
-import { getRoadmapItemStatus } from "@/lib/metrics";
-import { RoadmapMonthKey } from "@/types/tracker";
-
-const MONTH_INDEX: Record<RoadmapMonthKey, number> = {
-  "2027-01": 1,
-  "2027-02": 2,
-  "2027-03": 3,
-  "2027-04": 4,
-  "2027-05": 5,
-  "2027-06": 6,
-};
+import { getRoadmapItemStatus, getRoadmapMonthBuckets } from "@/lib/metrics";
+import { RoadmapMonthKey, RoadmapTopic } from "@/types/tracker";
 
 export function PrepCalendar() {
   const { state, todayISO } = useTracker();
 
-  const initialMonth: RoadmapMonthKey =
-    todayISO.startsWith("2027-02")
-      ? "2027-02"
-      : todayISO.startsWith("2027-03")
-        ? "2027-03"
-        : todayISO.startsWith("2027-04")
-          ? "2027-04"
-          : todayISO.startsWith("2027-05")
-            ? "2027-05"
-            : todayISO.startsWith("2027-06")
-              ? "2027-06"
-              : "2027-01";
+  const monthBuckets = useMemo(() => {
+    const buckets = getRoadmapMonthBuckets(state.roadmapTopics);
+    return buckets.length > 0
+      ? buckets
+      : [
+          {
+            key: "2027-01",
+            label: "January 2027",
+            shortLabel: "Jan 2027",
+            subtitle: "Schedule",
+          },
+        ];
+  }, [state.roadmapTopics]);
 
-  const [month, setMonth] = useState<RoadmapMonthKey>(initialMonth);
-  const [selectedDay, setSelectedDay] = useState<string>(
-    ROADMAP_BY_ID[todayISO] ? todayISO : "2027-01-01"
+  const topicsByDate = useMemo(() => {
+    const map = new Map<string, RoadmapTopic>();
+    for (const topic of state.roadmapTopics) {
+      if (!map.has(topic.date)) map.set(topic.date, topic);
+    }
+    return map;
+  }, [state.roadmapTopics]);
+
+  const [selectedMonthOverride, setSelectedMonthOverride] =
+    useState<RoadmapMonthKey | null>(null);
+  const month: RoadmapMonthKey =
+    selectedMonthOverride && monthBuckets.some((m) => m.key === selectedMonthOverride)
+      ? selectedMonthOverride
+      : monthBuckets.find((m) => todayISO.startsWith(m.key))?.key ??
+        monthBuckets[0].key;
+
+  const [selectedDay, setSelectedDay] = useState<string>(() =>
+    topicsByDate.has(todayISO) ? todayISO : `${month}-01`
   );
 
-  const grid = useMemo(
-    () => getMonthGrid(2027, MONTH_INDEX[month]),
-    [month]
-  );
+  const grid = useMemo(() => {
+    const [yrStr, moStr] = month.split("-");
+    const year = Number(yrStr) || 2027;
+    const mo = Number(moStr) || 1;
+    return getMonthGrid(year, mo);
+  }, [month]);
 
-  const selectedTopic = ROADMAP_BY_ID[selectedDay] ?? ROADMAP_BY_ID[`${month}-01`];
+  const selectedTopic =
+    topicsByDate.get(selectedDay) ?? topicsByDate.get(`${month}-01`) ?? null;
   const selectedStatus = selectedTopic
     ? getRoadmapItemStatus(selectedTopic.id, state.roadmapProgress)
     : "Not Started";
@@ -67,12 +76,12 @@ export function PrepCalendar() {
         </div>
 
         <div className="flex flex-wrap gap-1">
-          {ROADMAP_MONTHS.map((m) => (
+          {monthBuckets.map((m) => (
             <button
               key={m.key}
               type="button"
               onClick={() => {
-                setMonth(m.key);
+                setSelectedMonthOverride(m.key);
                 setSelectedDay(`${m.key}-01`);
               }}
               className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
@@ -102,8 +111,10 @@ export function PrepCalendar() {
               <div key={`blank-${i}`} className="h-9 rounded-lg" />
             ))}
             {grid.days.map((dateISO) => {
-              const topic = ROADMAP_BY_ID[dateISO];
-              const status = getRoadmapItemStatus(dateISO, state.roadmapProgress);
+              const topic = topicsByDate.get(dateISO);
+              const status = topic
+                ? getRoadmapItemStatus(topic.id, state.roadmapProgress)
+                : "Not Started";
               const isSelected = selectedDay === dateISO;
               const isToday = todayISO === dateISO;
               const dayNum = Number(dateISO.slice(8, 10));

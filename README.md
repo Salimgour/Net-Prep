@@ -1,61 +1,43 @@
 # NET CS JRF TRACKER 2027
 
-A personal **UGC NET & JRF (Computer Science and Applications)** preparation dashboard and daily progress tracker targeting the **June 2027** examination.
+A multi-user SaaS **UGC NET & JRF (Computer Science and Applications — Paper 2)** study planning platform targeting the **June 2027** examination.
 
-Built with Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons, and Recharts, with full offline-capable persistence via browser `localStorage` and JSON backup export/import.
+Built with Next.js 16 (App Router), TypeScript, Tailwind CSS, Lucide Icons, Recharts, **Supabase Authentication + PostgreSQL Row Level Security (RLS)**, and server-side **Google Gemini AI Coach**, ready for Vercel deployment.
 
 ---
 
 ## Key Features
 
-1. **Dashboard (`/`)**
-   - Total Jan–Jun 2027 roadmap (181 days) completion, month-wise progress (Jan–Jun), and exam countdown (configurable official June 2027 date)
-   - Study streak tracker, total study hours, total PYQs solved, average PYQ accuracy, mock test performance, numerical mastery, and revision completion
-   - Daily targets breakdown (Concept 90m, Numerical 60m, PYQ 60m, Revision 30m — 4h total, 20 PYQs/day, 40–50 weekly mock Qs)
-   - Interactive weekly study hours chart (Recharts) & subject-wise syllabus progress chart
-   - Today's pending tasks with quick checkboxes & upcoming revision alerts
-   - Interactive Jan–Jun 2027 preparation calendar
+1. **Multi-User Authentication (`/login`, `/signup`, `/forgot-password`, `/reset-password`)**
+   - **Google OAuth** via Supabase + PKCE callback (`/auth/callback`) with automatic profile & preference provisioning
+   - **Email & Password** registration, email verification (`/auth/confirm`), forgot password, password reset, and secure logout (`/api/auth/logout`)
+   - Server-enforced route & API protection via Next.js 16 [`src/proxy.ts`](src/proxy.ts) + [`src/app/(protected)/layout.tsx`](src/app/(protected)/layout.tsx) + PostgreSQL RLS policies across all 10 personal tables
 
-2. **Daily Roadmap (`/roadmap`)**
-   - Complete 181-day Computer Science (Paper 2) schedule from **January 1, 2027 to June 30, 2027**
-   - Month filters (**January | February | March | April | May | June**), subject, status (`Not Started` / `In Progress` / `Completed`), numerical importance (`High` / `Medium` / `Low`), and search query
-   - Switch between **List View** and **Calendar View**
-   - Per-day learning objectives, PYQ target, 4 completion checkboxes (Concept, Numerical, PYQ, Revision), 2nd revision tracking, notes field, auto/manual status, and one-click revision scheduling
+2. **Personal Dashboard (`/`)**
+   - Independent metrics calculated solely from the authenticated user's database records
+   - Jan–Jun 2027 roadmap completion, month-wise progress, exam countdown, study streak, total study hours, PYQs solved & accuracy, numerical mastery, and mock test analytics
+   - Weekly study hours chart, 12-subject progress chart, Today's pending tasks, and interactive preparation calendar
 
-3. **Subject Progress (`/subjects`)**
-   - Cards for all 12 UGC NET CS subjects (DBMS, OS, CN, DSA, Discrete Math, TOC, Compiler Design, COA, Software Engineering, Programming Languages, AI, Computer Graphics)
-   - Completed vs remaining topic lists with direct completion toggles and numerical mastery counts
+3. **Customizable Personal Study Roadmap (`/roadmap`)**
+   - Shared read-only default **181-day CS Paper 2 Jan–Jun 2027** template (`default_roadmap_templates`)
+   - On signup (or anytime), copy the default template into your private account (`user_roadmaps` + `user_roadmap_topics`) or create custom roadmaps
+   - Add custom topics, edit/reschedule dates, delete topics, filter by month (`Jan`–`Jun` or custom months), subject, status, and numerical importance without affecting the shared template or other users
 
-4. **Daily Study Log (`/study-log`)**
-   - Log daily concept, numerical, PYQ, and revision minutes plus questions solved & correct answers
-   - Real-time calculation of total study time, PYQ accuracy, daily goal completion, weekly totals, and monthly totals
-   - Full edit/delete history and 7-day stacked study chart
+4. **Custom Schedule & Settings (`/settings`)**
+   - Configure daily study hours & minute breakdowns (Concept, Numerical, PYQ, Revision), daily PYQ target, weekly mock target, prep start date, and June 2027 official exam date
+   - Customize weekly **Study Days vs Rest Days** and **12-Subject Priorities** (`High` / `Medium` / `Low`)
+   - Export/import JSON backups and safe cloud account reset
 
-5. **Numerical Tracker (`/numericals`)**
-   - Curated high-weightage numerical topics across all subjects
-   - Track status (`Not Started` / `Practicing` / `Strong`), increment question counts (`+1`, `+5`, `+10`), and add custom numerical topics
+5. **Safe `localStorage` → Cloud Migration**
+   - Detects existing single-user browser progress (`net_cs_jrf_tracker_2027_v1`) on sign-in without deleting local data
+   - Prevents duplicate imports via `client_id` / `topic_key` deduplication and asks confirmation (**Merge Safely** vs **Overwrite**) whenever cloud records already exist
 
-6. **Mock Tests (`/mock-tests`)**
-   - Dedicated May 2027 and June 2027 (3 full CS Paper 2 mocks/week) sections
-   - Record marks, attempted, correct/incorrect, manual or auto accuracy, weak subjects, and weak topics
-   - Score trend and accuracy trend charts plus weak-subject & weak-topic aggregation with one-click revision scheduling
+6. **Server-Side Gemini AI Study Coach (`/ai-coach`)**
+   - Uses strictly server-side `GEMINI_API_KEY` (never exposed in frontend code)
+   - Reads only the authenticated user's Supabase data on the server and saves coaching reports & chat history in `ai_coach_history`
 
-7. **Revision Manager (`/revision`)**
-   - First revision and second revision cycle tracking across roadmap and scheduled topics
-   - Revision Analytics highlighting completed topics needing revision and weak topics derived from PYQ accuracy, mock tests, and numerical mastery gaps
-   - Spaced-repetition presets (`+1d`, `+3d`, `+7d`, `+15d`, `+30d`) and Overdue/Due Today/Upcoming/Completed buckets
-
-8. **AI Study Coach (`/ai-coach`)**
-   - Powered by Google Gemini (`@google/genai`)
-   - Analyzes your live 120-day roadmap completion, study logs, PYQ accuracy, numerical mastery gaps, mock test weak topics, and revision queue
-   - Produces structured readiness reports, priority weak-area diagnoses, 3–5 day action plans, and one-click revision scheduling plus multi-turn coach chat
-   - Supports either `GEMINI_API_KEY` on Vercel / `.env.local` or an optional personal API key stored in browser `localStorage` via Settings
-
-9. **Settings & Data Backup (`/settings`)**
-   - Edit daily study target, PYQ target, weekly mock target, prep start date, exam target, and theme (`Light` / `Dark` / `System`)
-   - Configure Gemini API key (optional BYOK) and Gemini model (`gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-2.5-flash-lite`, or custom) with live connection test
-   - Export and import validated JSON backups (personal API keys are excluded from JSON exports)
-   - Two-step confirmed reset of all local data
+7. **Subject Progress, Study Logs, Numericals, Mock Tests & Revisions**
+   - Preserves all core CS Paper 2 trackers: 12-subject progress (`/subjects`), daily study logs (`/study-log`), numerical mastery (`/numericals`), May & June mock tests (`/mock-tests`), and 1st/2nd revision analytics (`/revision`)
 
 ---
 
@@ -63,31 +45,23 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons, and Rec
 
 ```text
 src/
-├── app/                     # Next.js App Router pages & API routes (/api/ai/*)
-├── components/
-│   ├── ai-coach/            # Gemini AI Progress & Weak-Topic Coach UI
-│   ├── dashboard/           # Dashboard, charts, and prep calendar
-│   ├── layout/              # Responsive desktop sidebar & mobile navigation
-│   ├── mock-tests/          # Mock tests form, charts & weak-topic analytics
-│   ├── numericals/          # Numerical practice tracker
-│   ├── revision/            # Revision manager
-│   ├── roadmap/             # Daily roadmap list & monthly calendar
-│   ├── settings/            # Targets, theme, JSON backup & reset
-│   ├── study-log/           # Daily study logger & totals
-│   ├── subjects/            # 12-subject progress cards
-│   └── ui/                  # Shared Card, Badge, Modal, ProgressBar, ChartCard
-├── context/
-│   └── TrackerContext.tsx   # Central React Context + localStorage sync + theme
-├── data/
-│   ├── numericals.ts        # Editable high-importance numerical topics
-│   ├── roadmap.ts           # Editable Jan–Jun 2027 181-day syllabus data
-│   └── subjects.ts          # 12 subject definitions & colors
+├── proxy.ts                         # Next.js 16 server-side route & API session guard
+├── app/
+│   ├── (auth)/                      # Public auth pages (/login, /signup, /forgot-password, /reset-password)
+│   ├── (protected)/                 # Server-guarded workspace layout + all app pages
+│   ├── auth/callback & auth/confirm # OAuth PKCE & email OTP verification handlers
+│   └── api/                         # Authenticated route handlers (/api/tracker/*, /api/ai/*, /api/auth/logout)
+├── components/                      # Reusable UI views, onboarding/migration banner, auth forms
+├── context/TrackerContext.tsx       # Authenticated state, optimistic UI + cloud API sync
+├── data/                            # Static CS subject definitions, numerical topics, Jan–Jun 2027 defaults
 ├── lib/
-│   ├── date.ts              # Local calendar date & streak utilities
-│   ├── metrics.ts           # Derived syllabus, study, mock, and revision analytics
-│   └── storage.ts           # localStorage persistence & JSON backup validation
-└── types/
-    └── tracker.ts           # TypeScript interfaces
+│   ├── supabase/                    # env, browser/server clients, DAL, proxy helper & safe migration logic
+│   ├── metrics.ts & ai-context.ts   # Per-user derived analytics parameterized by user's roadmap topics
+│   └── storage.ts                   # Sanitizers, JSON backup & localStorage legacy detector
+└── types/                           # TypeScript domain & AI coach interfaces
+supabase/migrations/
+├── 0001_init_multi_user_saas.sql    # 10 personal tables + RLS policies + shared template + signup trigger
+└── 0002_seed_default_roadmap_template.sql  # 181-day default UGC NET CS Paper 2 Jan–Jun 2027 seed
 ```
 
 ---
@@ -97,6 +71,7 @@ src/
 ### Prerequisites
 - Node.js `20.9+` (or `22+` / `23+`)
 - npm `10+`
+- A Supabase project ([supabase.com](https://supabase.com))
 
 ### Installation & Run
 
@@ -104,47 +79,35 @@ src/
 # 1. Install dependencies
 npm install
 
-# 2. (Optional) Configure Gemini AI Coach server key
+# 2. Configure environment variables
 cp .env.example .env.local
-# Add GEMINI_API_KEY=... from https://aistudio.google.com/apikey
-# (Or skip this step and enter your key directly in the app's Settings page)
+# Fill in NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
+# NEXT_PUBLIC_SITE_URL=http://localhost:3000, and server-side GEMINI_API_KEY
 
-# 3. Start the development server
+# 3. Apply Supabase SQL migrations (see SUPABASE_SETUP.md)
+# Run supabase/migrations/0001_init_multi_user_saas.sql
+# Run supabase/migrations/0002_seed_default_roadmap_template.sql
+
+# 4. Start the development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000) in your browser. Unauthenticated visits redirect to `/login`.
 
-### Production Build & Lint Check
+### Full Documentation & Verification
 
-```bash
-npm run lint
-npx tsc --noEmit
-npm run build
-npm run start
-```
-
----
-
-## Editing the Roadmap Data
-
-All 181 daily syllabus topics (January 1 – June 30, 2027) are separated cleanly from UI components in [`src/data/roadmap.ts`](src/data/roadmap.ts), subject metadata lives in [`src/data/subjects.ts`](src/data/subjects.ts), and high-weightage numerical practice topics live in [`src/data/numericals.ts`](src/data/numericals.ts). You can update topics, learning objectives, or numerical importance tags directly in those files without touching any UI code.
+See [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md) for complete SQL migration steps, Google Cloud + Supabase OAuth setup, Email/Password redirect URLs, and multi-user isolation checks.
 
 ---
 
 ## Deploying to Vercel
 
-This app requires no database and is ready for Vercel deployment:
-
-1. Push this repository to GitHub, GitLab, or Bitbucket.
-2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
-3. Keep the default **Next.js** framework preset (`npm run build`).
-4. *(Optional for AI Coach)* Under **Environment Variables**, add `GEMINI_API_KEY` from Google AI Studio (or configure a personal key directly in Settings after deploying).
+1. Push this repository to GitHub.
+2. Import the repository at [vercel.com/new](https://vercel.com/new) with the default **Next.js** preset.
+3. Add the four environment variables in Vercel Project Settings → **Environment Variables**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SITE_URL` (`https://<your-project>.vercel.app`)
+   - `GEMINI_API_KEY`
+4. Add `https://<your-project>.vercel.app/auth/callback` and `https://<your-project>.vercel.app/auth/confirm` to Supabase **Authentication → URL Configuration → Additional Redirect URLs**.
 5. Click **Deploy**.
-
-Alternatively, deploy directly via the Vercel CLI:
-
-```bash
-npm i -g vercel
-vercel --prod
-```

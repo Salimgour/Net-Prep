@@ -5,13 +5,20 @@ import {
   CheckCheck,
   ChevronDown,
   ChevronUp,
+  Pencil,
   RotateCcw,
   StickyNote,
+  Trash2,
 } from "lucide-react";
 import { ImportanceBadge, StatusBadge, SubjectBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { useTracker } from "@/context/TrackerContext";
-import { addDaysISO, diffDaysISO, formatReadableDate } from "@/lib/date";
+import {
+  addDaysISO,
+  diffDaysISO,
+  formatReadableDate,
+  getWeekdayCode,
+} from "@/lib/date";
 import {
   getDefaultRoadmapProgressItem,
   getRoadmapItemStatus,
@@ -22,12 +29,16 @@ interface RoadmapDayCardProps {
   item: RoadmapTopic;
   isHighlighted?: boolean;
   onScheduleRevision: (item: RoadmapTopic, defaultDate: string) => void;
+  onEditTopic?: (item: RoadmapTopic) => void;
+  onDeleteTopic?: (item: RoadmapTopic) => void;
 }
 
 export function RoadmapDayCard({
   item,
   isHighlighted = false,
   onScheduleRevision,
+  onEditTopic,
+  onDeleteTopic,
 }: RoadmapDayCardProps) {
   const {
     state,
@@ -58,6 +69,8 @@ export function RoadmapDayCard({
   const pyqGoal = item.pyqTarget ?? state.settings.dailyPyqTarget;
   const examDate = state.settings.examTargetDate;
   const daysToExamFromDay = examDate ? diffDaysISO(item.date, examDate) : null;
+  const weekday = getWeekdayCode(item.date);
+  const isRestDay = weekday ? state.settings.restDays.includes(weekday) : false;
 
   return (
     <Card
@@ -87,6 +100,11 @@ export function RoadmapDayCard({
             {item.isMockOrRevisionDay && (
               <span className="inline-flex items-center rounded-md bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white">
                 Revision / Mock
+              </span>
+            )}
+            {isRestDay && (
+              <span className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300">
+                Rest Day ({weekday})
               </span>
             )}
             {todayISO === item.date && (
@@ -241,14 +259,38 @@ export function RoadmapDayCard({
           </label>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onScheduleRevision(item, defaultRevisionDate)}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/60"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>Schedule Revision</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {onEditTopic && (
+            <button
+              type="button"
+              onClick={() => onEditTopic(item)}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              title="Edit or reschedule topic"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Edit / Move</span>
+            </button>
+          )}
+          {onDeleteTopic && (
+            <button
+              type="button"
+              onClick={() => onDeleteTopic(item)}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+              title="Delete topic from your personal roadmap"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Delete</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onScheduleRevision(item, defaultRevisionDate)}
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/60"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Schedule Revision</span>
+          </button>
+        </div>
       </div>
 
       {expanded && (

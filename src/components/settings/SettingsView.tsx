@@ -3,11 +3,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  CalendarDays,
   CheckCircle2,
   Download,
-  Eye,
-  EyeOff,
   Loader2,
+  LogOut,
   Monitor,
   Moon,
   RotateCcw,
@@ -15,22 +15,27 @@ import {
   Sparkles,
   Sun,
   Upload,
+  User,
 } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
+import { SUBJECT_NAMES } from "@/data/subjects";
 import { useTracker } from "@/context/TrackerContext";
+import { GEMINI_MODEL_OPTIONS } from "@/lib/ai-storage";
 import {
-  clearAiCoachCache,
-  GEMINI_MODEL_OPTIONS,
-  loadSavedGeminiKey,
-  saveGeminiKey,
-} from "@/lib/ai-storage";
-import {
+  ALL_WEEKDAYS,
   createBackupJSON,
   DEFAULT_SETTINGS,
   parseBackupJSON,
 } from "@/lib/storage";
-import { StudySettings, ThemePreference, TrackerState } from "@/types/tracker";
+import {
+  StudySettings,
+  SubjectName,
+  SubjectPriority,
+  ThemePreference,
+  TrackerState,
+  WeekdayCode,
+} from "@/types/tracker";
 
 interface SettingsFormState {
   dailyTarget: string;
@@ -65,13 +70,19 @@ export function SettingsView() {
     state,
     todayISO,
     updateSettings,
+    updateProfile,
     setTheme,
     importBackupState,
     resetAllData,
+    signOut,
   } = useTracker();
 
   const [draft, setDraft] = useState<SettingsFormState | null>(null);
   const form = draft ?? settingsToForm(state.settings);
+
+  const [fullNameDraft, setFullNameDraft] = useState<string | null>(null);
+  const fullNameValue = fullNameDraft ?? state.profile?.fullName ?? "";
+  const [profileSaving, setProfileSaving] = useState(false);
 
   const updateField = <K extends keyof SettingsFormState>(
     key: K,
@@ -94,12 +105,12 @@ export function SettingsView() {
     fileName: string;
   } | null>(null);
   const [importError, setImportError] = useState("");
+  const [importing, setImporting] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [resetConfirmText, setResetConfirmText] = useState("");
+  const [resetting, setResetting] = useState(false);
 
-  // Gemini AI Configuration state
-  const [geminiKeyInput, setGeminiKeyInput] = useState(() => loadSavedGeminiKey());
-  const [showGeminiKey, setShowGeminiKey] = useState(false);
+  // Gemini AI Configuration state (server-side GEMINI_API_KEY only)
   const [customModelInput, setCustomModelInput] = useState(
     () =>
       GEMINI_MODEL_OPTIONS.some((m) => m.id === state.settings.geminiModel)
@@ -266,46 +277,40 @@ export function SettingsView() {
     reader.readAsText(file);
   };
 
-  const confirmImport = () => {
+  const confirmImport = async () => {
     if (!importPreview) return;
-    importBackupState(importPreview.state);
+    setImporting(true);
+    setImportError("");
+    const res = await importBackupState(importPreview.state, "overwrite");
+    setImporting(false);
+    if (!res.ok) {
+      setImportError(res.error ?? "Failed to restore backup.");
+      return;
+    }
     setDraft(null);
     setImportPreview(null);
-    setSaveMessage("Backup imported and saved to localStorage.");
+    setSaveMessage("Backup imported and synced to your cloud workspace.");
     setTimeout(() => setSaveMessage(""), 3500);
   };
 
-  const confirmReset = () => {
+  const confirmReset = async () => {
     if (resetConfirmText.trim().toUpperCase() !== "RESET") return;
-    resetAllData();
-    saveGeminiKey("");
-    clearAiCoachCache();
-    setGeminiKeyInput("");
+    setResetting(true);
+    await resetAllData();
+    setResetting(false);
     setDraft(null);
     setResetModalOpen(false);
     setResetConfirmText("");
-    setSaveMessage("All tracker progress has been reset to defaults.");
+    setSaveMessage("Your cloud workspace has been reset to defaults.");
     setTimeout(() => setSaveMessage(""), 3500);
   };
 
   const handleSaveAiConfig = () => {
-    saveGeminiKey(geminiKeyInput);
     const chosenModel = customModelInput.trim() || state.settings.geminiModel;
     updateSettings({ geminiModel: chosenModel });
     setAiTestStatus({
       type: "success",
-      text: geminiKeyInput.trim()
-        ? "Saved personal Gemini API key in browser storage and model preference."
-        : "Saved Gemini model preference (will use server GEMINI_API_KEY).",
-    });
-  };
-
-  const handleClearGeminiKey = () => {
-    saveGeminiKey("");
-    setGeminiKeyInput("");
-    setAiTestStatus({
-      type: "success",
-      text: "Cleared browser Gemini API key.",
+      text: `Saved Gemini model preference (${chosenModel}). Requests use the server-side GEMINI_API_KEY.`,
     });
   };
 
@@ -320,7 +325,6 @@ export function SettingsView() {
         body: JSON.stringify({
           mode: "test",
           model: chosenModel,
-          apiKeyOverride: geminiKeyInput.trim() || undefined,
         }),
       });
       const data = (await res.json()) as {
@@ -336,7 +340,7 @@ export function SettingsView() {
       } else {
         setAiTestStatus({
           type: "success",
-          text: `Connected to ${data.modelUsed ?? chosenModel} successfully!`,
+          text: `Connected to ${data.modelUsed ?? chosenModel} via server GEMINI_API_KEY!`,
         });
       }
     } catch {
@@ -347,6 +351,43 @@ export function SettingsView() {
     } finally {
       setAiTesting(false);
     }
+  };
+
+  const toggleStudyDay = (day: WeekdayCode) => {
+    const current = new Set(state.settings.studyDays);
+    if (current.has(day)) {
+      current.delete(day);
+    } else {
+      current.add(day);
+    }
+    const studyDays = ALL_WEEKDAYS.filter((d) => current.has(d));
+    const restDays = ALL_WEEKDAYS.filter((d) => !current.has(d));
+    updateSettings({ studyDays, restDays });
+  };
+
+  const handlePriorityChange = (
+    subject: SubjectName,
+    priority: SubjectPriority
+  ) => {
+    updateSettings({
+      subjectPriorities: {
+        ...state.settings.subjectPriorities,
+        [subject]: priority,
+      },
+    });
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileSaving(true);
+    await updateProfile({
+      fullName: fullNameValue.trim() || "NET Aspirant",
+      targetExam: form.examTargetLabel.trim() || DEFAULT_SETTINGS.examTargetLabel,
+    });
+    setFullNameDraft(null);
+    setProfileSaving(false);
+    setSaveMessage("Profile updated.");
+    setTimeout(() => setSaveMessage(""), 3000);
   };
 
   const themeOptions: Array<{
@@ -573,10 +614,137 @@ export function SettingsView() {
               Save Settings
             </button>
           </form>
+
+          {/* Custom Schedule: Study/Rest Days & Subject Priorities */}
+          <div className="mt-6 space-y-5 border-t border-slate-200 pt-5 dark:border-slate-800">
+            <div className="flex items-center gap-2">
+              <CalendarDays className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Weekly Study Days &amp; Rest Days
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Active days show on your schedule; unchecked days are marked as Rest Days.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {ALL_WEEKDAYS.map((day) => {
+                const isStudy = state.settings.studyDays.includes(day);
+                return (
+                  <button
+                    key={day}
+                    type="button"
+                    onClick={() => toggleStudyDay(day)}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      isStudy
+                        ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        : "border-amber-200 bg-amber-50/70 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-300"
+                    }`}
+                  >
+                    {day} · {isStudy ? "Study" : "Rest"}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                CS Paper 2 Subject Priorities
+              </h3>
+              <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
+                Used by your dashboard and AI Study Coach to prioritize weak or high-weight subjects.
+              </p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {SUBJECT_NAMES.map((subject) => {
+                  const currentPrio =
+                    state.settings.subjectPriorities?.[subject] ?? "Medium";
+                  return (
+                    <div
+                      key={subject}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50/60 px-3 py-2 dark:border-slate-800 dark:bg-slate-800/40"
+                    >
+                      <span className="truncate text-xs font-medium text-slate-700 dark:text-slate-200">
+                        {subject}
+                      </span>
+                      <select
+                        aria-label={`Priority for ${subject}`}
+                        value={currentPrio}
+                        onChange={(e) =>
+                          handlePriorityChange(
+                            subject,
+                            e.target.value as SubjectPriority
+                          )
+                        }
+                        className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      >
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                      </select>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </Card>
 
-        {/* Theme + Backup / Reset */}
+        {/* Profile + Theme + AI + Backup / Reset */}
         <div className="space-y-6 lg:col-span-5">
+          {/* Account & Profile */}
+          <Card className="p-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <User className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Account &amp; Profile
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:text-rose-400 dark:hover:bg-rose-950/40"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Log Out
+              </button>
+            </div>
+            <form onSubmit={handleSaveProfile} className="mt-4 space-y-3">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  value={fullNameValue}
+                  onChange={(e) => setFullNameDraft(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+                  Signed-In Email
+                </label>
+                <input
+                  type="text"
+                  disabled
+                  value={state.profile?.email ?? ""}
+                  className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-400"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={profileSaving}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 disabled:opacity-50"
+              >
+                {profileSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Save Profile
+              </button>
+            </form>
+          </Card>
+
           {/* Theme Preference */}
           <Card className="p-5">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -632,48 +800,12 @@ export function SettingsView() {
             </div>
 
             <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-              Uses <code className="font-mono">GEMINI_API_KEY</code> on Vercel/
-              <code className="font-mono">.env.local</code> if configured, or an optional
-              personal{" "}
-              <a
-                href="https://aistudio.google.com/apikey"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-indigo-600 underline dark:text-indigo-400"
-              >
-                Google AI Studio key
-              </a>{" "}
-              stored locally in your browser (excluded from JSON backups).
+              AI Coach runs strictly on the server using{" "}
+              <code className="font-mono">GEMINI_API_KEY</code> and reads only your
+              authenticated Supabase preparation data.
             </p>
 
             <div className="mt-4 space-y-3">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Optional Personal Gemini API Key (BYOK)
-                </label>
-                <div className="flex gap-1.5">
-                  <input
-                    type={showGeminiKey ? "text" : "password"}
-                    value={geminiKeyInput}
-                    onChange={(e) => setGeminiKeyInput(e.target.value)}
-                    placeholder="AIza... (leave empty to use server GEMINI_API_KEY)"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowGeminiKey((v) => !v)}
-                    className="rounded-lg border border-slate-200 px-2.5 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
-                    aria-label={showGeminiKey ? "Hide API key" : "Show API key"}
-                  >
-                    {showGeminiKey ? (
-                      <EyeOff className="h-3.5 w-3.5" />
-                    ) : (
-                      <Eye className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
                   Gemini Model
@@ -740,7 +872,7 @@ export function SettingsView() {
                   className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
                 >
                   <Save className="h-3.5 w-3.5" />
-                  Save AI Config
+                  Save AI Model
                 </button>
                 <button
                   type="button"
@@ -754,18 +886,9 @@ export function SettingsView() {
                       Testing...
                     </>
                   ) : (
-                    "Test Connection"
+                    "Test Server Connection"
                   )}
                 </button>
-                {geminiKeyInput && (
-                  <button
-                    type="button"
-                    onClick={handleClearGeminiKey}
-                    className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
-                  >
-                    Clear Key
-                  </button>
-                )}
               </div>
             </div>
           </Card>
@@ -773,15 +896,11 @@ export function SettingsView() {
           {/* JSON Backup & Import */}
           <Card className="p-5">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              JSON Backup & Restore
+              JSON Backup &amp; Restore
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              All data is stored locally in your browser&apos;s{" "}
-              <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] dark:bg-slate-800">
-                localStorage
-              </code>
-              . Export a JSON backup anytime to move between devices or preserve
-              snapshots.
+              Your tracker data is stored securely in your private Supabase cloud account.
+              Export a JSON snapshot anytime or import a previous local backup file.
             </p>
 
             {importError && (
@@ -827,7 +946,7 @@ export function SettingsView() {
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Permanently clears all roadmap checkboxes, study logs,
                   numerical counts, mock tests, revisions, and settings from{" "}
-                  <code className="font-mono">localStorage</code>.
+                  your private Supabase account (without deleting local browser backups).
                 </p>
                 <button
                   type="button"
@@ -897,9 +1016,11 @@ export function SettingsView() {
               </button>
               <button
                 type="button"
-                onClick={confirmImport}
-                className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                disabled={importing}
+                onClick={() => void confirmImport()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
+                {importing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Confirm & Restore
               </button>
             </div>
@@ -943,10 +1064,11 @@ export function SettingsView() {
             </button>
             <button
               type="button"
-              disabled={resetConfirmText.trim().toUpperCase() !== "RESET"}
-              onClick={confirmReset}
-              className="rounded-lg bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+              disabled={resetting || resetConfirmText.trim().toUpperCase() !== "RESET"}
+              onClick={() => void confirmReset()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
+              {resetting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Reset Everything
             </button>
           </div>

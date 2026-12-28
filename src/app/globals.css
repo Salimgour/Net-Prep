@@ -6,8 +6,10 @@
   --background: #f8fafc;
   --foreground: #0f172a;
   --surface: #ffffff;
+  --card: #ffffff;
   --surface-muted: #f1f5f9;
   --border-subtle: #e2e8f0;
+  --border: #e2e8f0;
   --accent: #4f46e5;
 }
 
@@ -15,8 +17,10 @@
   --background: #090d16;
   --foreground: #f1f5f9;
   --surface: #111827;
+  --card: #111827;
   --surface-muted: #1e293b;
   --border-subtle: #1f2937;
+  --border: #1f2937;
   --accent: #6366f1;
 }
 

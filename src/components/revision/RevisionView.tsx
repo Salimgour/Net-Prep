@@ -17,7 +17,6 @@ import { PriorityBadge } from "@/components/ui/Badge";
 import { Card, PageHeader, StatCard } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { ROADMAP_DATA } from "@/data/roadmap";
 import { SUBJECT_NAMES } from "@/data/subjects";
 import { useTracker } from "@/context/TrackerContext";
 import { addDaysISO, formatReadableDate, formatShortDate } from "@/lib/date";
@@ -71,7 +70,8 @@ export function RevisionView() {
         state.studyLogs,
         state.mockTests,
         state.numericalProgress,
-        state.customNumericalTopics
+        state.customNumericalTopics,
+        state.roadmapTopics
       ),
     [
       state.roadmapProgress,
@@ -80,13 +80,14 @@ export function RevisionView() {
       state.mockTests,
       state.numericalProgress,
       state.customNumericalTopics,
+      state.roadmapTopics,
     ]
   );
 
   const handleRoadmapSelect = (id: string) => {
     setSelectedRoadmapId(id);
     if (id === "custom") return;
-    const found = ROADMAP_DATA.find((r) => r.id === id);
+    const found = state.roadmapTopics.find((r) => r.id === id);
     if (found) {
       setTopic(found.topic);
       setSubject(found.primarySubject ?? "Mixed / General");
@@ -394,7 +395,7 @@ export function RevisionView() {
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               >
                 <option value="custom">— Custom Topic —</option>
-                {ROADMAP_DATA.map((r) => (
+                {state.roadmapTopics.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.date.slice(5)} · {r.subjectLabel}: {r.topic}
                   </option>
