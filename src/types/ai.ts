@@ -44,7 +44,7 @@ export interface TrackerCoachSnapshot {
   todayISO: string;
   examTargetLabel: string;
   examTargetDate: string;
-  daysUntilExam: number;
+  daysUntilExam: number | null;
   prepStartDate: string;
   dailyTargets: {
     totalMinutes: number;

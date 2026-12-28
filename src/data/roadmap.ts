@@ -37,6 +37,18 @@ export const ROADMAP_MONTHS: RoadmapMonthInfo[] = [
     shortLabel: "Apr 2027",
     subtitle: "Compiler + COA + Remaining Subjects",
   },
+  {
+    key: "2027-05",
+    label: "May 2027",
+    shortLabel: "May 2027",
+    subtitle: "Subject Revision, Mixed Mocks & Error Notebook",
+  },
+  {
+    key: "2027-06",
+    label: "June 2027",
+    shortLabel: "Jun 2027",
+    subtitle: "Full CS Paper 2 Mocks, Analysis & Final Prep",
+  },
 ];
 
 function item(
@@ -47,7 +59,8 @@ function item(
   topic: string,
   numericalImportance: NumericalImportance,
   learningObjectives: string[],
-  isMockOrRevisionDay = false
+  isMockOrRevisionDay = false,
+  pyqTarget?: number
 ): RoadmapTopic {
   return {
     id: date,
@@ -59,12 +72,13 @@ function item(
     topic,
     numericalImportance,
     learningObjectives,
+    pyqTarget,
     isMockOrRevisionDay,
   };
 }
 
 /**
- * Complete January – April 2027 UGC NET CS & JRF daily syllabus roadmap.
+ * Complete January – June 2027 UGC NET CS (Paper 2) & JRF daily preparation roadmap.
  * Separated from UI components for easy editing and maintenance.
  */
 export const ROADMAP_DATA: RoadmapTopic[] = [
@@ -1666,6 +1680,1230 @@ export const ROADMAP_DATA: RoadmapTopic[] = [
       "Transition May 2027 plan into full-length Paper 1 + Paper 2 mock testing & revision cycles",
     ],
     true
+  ),
+
+  // ==========================================
+  // MAY 2027 — SUBJECT REVISION + MIXED MOCKS
+  // ==========================================
+  // May 1–8: DBMS and OS revision
+  item(
+    "2027-05-01",
+    "DBMS Revision",
+    null,
+    ["DBMS"],
+    "DBMS revision: Data models, ER conversion & keys",
+    "High",
+    [
+      "Revise three-schema architecture, data independence, and ER-to-table conversion rules",
+      "Practice superkey, candidate key, and referential integrity PYQs",
+      "Mark remaining key-identification traps in the error notebook",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-05-02",
+    "DBMS Revision",
+    null,
+    ["DBMS"],
+    "DBMS revision: Relational algebra, calculus & SQL",
+    "High",
+    [
+      "Revise selection, projection, joins, division operator, and TRC/DRC safety",
+      "Solve nested SQL, GROUP BY, HAVING, and NULL three-valued logic output PYQs",
+      "Verify query equivalence edge cases under time pressure",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-03",
+    "DBMS Revision",
+    null,
+    ["DBMS"],
+    "DBMS revision: Functional dependencies & normalization",
+    "High",
+    [
+      "Drill attribute closures X+, minimal cover, and equivalence of FD sets",
+      "Practice 1NF, 2NF, 3NF, BCNF, 4NF, and 5NF classification questions",
+      "Verify lossless join and dependency preservation on multi-table decompositions",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-04",
+    "DBMS Revision",
+    null,
+    ["DBMS"],
+    "DBMS revision: Mixed PYQ drill & error notebook",
+    "High",
+    [
+      "Complete a timed mixed DBMS Paper 2 PYQ practice block",
+      "Audit wrong answers and update DBMS error notebook formulas",
+      "Flag weak DBMS subtopics for a second revision pass",
+    ],
+    true,
+    35
+  ),
+  item(
+    "2027-05-05",
+    "OS Revision",
+    null,
+    ["Operating Systems"],
+    "OS revision: Processes, threads & CPU scheduling",
+    "High",
+    [
+      "Revise process states, PCB, fork() process counts, and user vs kernel threads",
+      "Practice numericals on FCFS, SJF/SRTF, Priority, Round Robin, and MLQ",
+      "Check edge cases in preemptive arrival-time Gantt charts",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-06",
+    "OS Revision",
+    null,
+    ["Operating Systems"],
+    "OS revision: Synchronization, semaphores & deadlocks",
+    "High",
+    [
+      "Revise Peterson's solution, binary/counting semaphores, and classical sync problems",
+      "Drill Banker's safety algorithm, RAG cycle/knot detection, and minimum resource bounds",
+      "Record semaphore P/V race-condition mistakes in the error notebook",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-07",
+    "OS Revision",
+    null,
+    ["Operating Systems"],
+    "OS revision: Paging, virtual memory & disk scheduling",
+    "High",
+    [
+      "Practice page table size, multi-level paging, and TLB Effective Access Time numericals",
+      "Drill FIFO, Optimal, LRU page fault counts, Belady's anomaly, and disk seek schedules",
+      "Review inode direct/indirect block max file size calculations",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-08",
+    "DBMS + OS Revision",
+    null,
+    ["DBMS", "Operating Systems"],
+    "DBMS + OS combined revision & timed CS mock",
+    "High",
+    [
+      "Attempt a timed 50-question DBMS + Operating Systems Computer Science mock",
+      "Analyze accuracy across SQL, normalization, scheduling, Banker's, and paging",
+      "Log weak DBMS/OS topics into Revision Manager for June follow-up",
+    ],
+    true,
+    50
+  ),
+
+  // May 9–15: CN and DSA revision
+  item(
+    "2027-05-09",
+    "CN Revision",
+    null,
+    ["Computer Networks"],
+    "CN revision: OSI/TCP-IP, physical layer & delays",
+    "High",
+    [
+      "Revise network topologies, OSI vs TCP/IP PDUs, and Nyquist/Shannon capacity",
+      "Drill transmission delay, propagation delay, BDP, and multi-hop throughput numericals",
+      "Check line coding and multiplexing concepts from PYQs",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-05-10",
+    "CN Revision",
+    null,
+    ["Computer Networks"],
+    "CN revision: Error control, MAC & sliding window",
+    "High",
+    [
+      "Practice parity, internet checksum, CRC polynomial division, and Hamming code parity bits",
+      "Drill Pure/Slotted ALOHA, CSMA/CD minimum frame size, and backoff timing",
+      "Solve Stop-and-Wait, Go-Back-N, and Selective Repeat utilization & sequence space problems",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-11",
+    "CN Revision",
+    null,
+    ["Computer Networks"],
+    "CN revision: IP subnetting, CIDR, routing & TCP",
+    "High",
+    [
+      "Practice FLSM/VLSM subnetting, broadcast/host ranges, IPv4 fragmentation, and CIDR",
+      "Revise Bellman-Ford vs Dijkstra routing, TCP 3-way handshake, cwnd, and DNS/HTTP",
+      "Update CN error notebook for CIDR longest-prefix and TCP header traps",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-12",
+    "DSA Revision",
+    null,
+    ["Data Structures and Algorithms"],
+    "DSA revision: Arrays, stacks, queues & expressions",
+    "High",
+    [
+      "Revise row/column-major array address formulas and linked-list pointer complexities",
+      "Practice Catalan stack permutations and circular queue boundary conditions",
+      "Drill infix-to-postfix/prefix conversion and stack expression evaluation",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-05-13",
+    "DSA Revision",
+    null,
+    ["Data Structures and Algorithms"],
+    "DSA revision: Trees, BST, AVL, heaps & B/B+ trees",
+    "High",
+    [
+      "Practice reconstructing binary trees from traversals and leaf/node formulas",
+      "Drill BST deletion, AVL LL/RR/LR/RL rotations, and min-heap/max-heap Build-Heap",
+      "Solve B-tree/B+ tree order, node splitting, and block-capacity numericals",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-14",
+    "DSA Revision",
+    null,
+    ["Data Structures and Algorithms"],
+    "DSA revision: Graphs, sorting, Master Theorem & DP",
+    "High",
+    [
+      "Revise BFS/DFS edge types, Prim/Kruskal MST, Dijkstra, Bellman-Ford, and Floyd-Warshall",
+      "Compare sorting best/average/worst complexities, stability, and hashing collision resolution",
+      "Drill Master Theorem recurrences, Greedy choices, and DP recurrence tables",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-15",
+    "CN + DSA Revision",
+    null,
+    ["Computer Networks", "Data Structures and Algorithms"],
+    "CN + DSA combined revision & timed CS mock",
+    "High",
+    [
+      "Attempt a timed 50-question CN + DSA Computer Science Paper 2 mock",
+      "Check speed and accuracy on subnetting, sliding window, complexity, MST, and DP",
+      "Record missed formulas in the error notebook",
+    ],
+    true,
+    50
+  ),
+
+  // May 16–21: Discrete Mathematics and TOC revision
+  item(
+    "2027-05-16",
+    "Discrete Math Revision",
+    null,
+    ["Discrete Mathematics"],
+    "Discrete Math revision: Propositional & predicate logic",
+    "High",
+    [
+      "Revise truth tables, tautologies, logical equivalences, PDNF/PCNF, and NAND/NOR completeness",
+      "Practice FOPL quantifier negations, nested quantifier order, and inference rules",
+      "Solve past NET logic translation traps accurately",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-05-17",
+    "Discrete Math Revision",
+    null,
+    ["Discrete Mathematics"],
+    "Discrete Math revision: Sets, relations, functions & lattices",
+    "High",
+    [
+      "Drill relation property counting, equivalence classes, and Bell numbers",
+      "Practice injective/surjective/onto function counts and composition properties",
+      "Revise Hasse diagrams, posets, bounded/distributive lattices, and Boolean algebra",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-18",
+    "Discrete Math Revision",
+    null,
+    ["Discrete Mathematics"],
+    "Discrete Math revision: Combinatorics, recurrences & graphs",
+    "High",
+    [
+      "Practice Pigeonhole Principle, inclusion-exclusion, derangements, and generating functions",
+      "Solve linear homogeneous/non-homogeneous recurrence relations",
+      "Drill Handshaking Lemma, planar graphs (v-e+r=2), Euler/Hamiltonian, and graph coloring",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-19",
+    "TOC Revision",
+    null,
+    ["Theory of Computation"],
+    "TOC revision: DFA, NFA, RegEx & Pumping Lemma",
+    "High",
+    [
+      "Revise Chomsky hierarchy, minimal DFA state counting (Myhill-Nerode), and NFA-to-DFA",
+      "Practice Arden's theorem, state elimination, and regular language closure rules",
+      "Review regular & CFL Pumping Lemma disproof patterns",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-20",
+    "TOC Revision",
+    null,
+    ["Theory of Computation"],
+    "TOC revision: CFGs, ambiguity, CNF/GNF & PDA",
+    "High",
+    [
+      "Drill leftmost/rightmost derivations, ambiguous grammars, and CFG simplification",
+      "Practice CNF/GNF conversion, CNF 2n-1 derivation steps, and CYK complexity",
+      "Compare DPDA vs NPDA acceptance and DCFL vs CFL closure differences",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-21",
+    "Discrete + TOC Revision",
+    null,
+    ["Discrete Mathematics", "Theory of Computation"],
+    "TOC decidability & Discrete Math + TOC timed mock",
+    "High",
+    [
+      "Revise Turing machines, Rice's theorem, PCP, decidability tables, and P/NP reductions",
+      "Attempt a timed 50-question Discrete Mathematics + TOC Paper 2 mock test",
+      "Log recurring theory mistakes in the error notebook",
+    ],
+    true,
+    50
+  ),
+
+  // May 22–26: Compiler Design and COA revision
+  item(
+    "2027-05-22",
+    "Compiler Revision",
+    null,
+    ["Compiler Design"],
+    "Compiler revision: Lexical analysis, FIRST/FOLLOW & LL(1)",
+    "High",
+    [
+      "Revise compiler phases, token counting, and regular-definition lexical rules",
+      "Practice left recursion elimination, left factoring, FIRST, and FOLLOW sets",
+      "Construct LL(1) parsing tables and identify grammar conflicts",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-05-23",
+    "Compiler Revision",
+    null,
+    ["Compiler Design"],
+    "Compiler revision: LR/SLR/CLR/LALR, SDT & TAC",
+    "High",
+    [
+      "Drill LR(0), SLR(1), CLR(1), and LALR(1) item counts and S/R or R/R conflicts",
+      "Revise S-attributed vs L-attributed SDTs and parse-tree attribute evaluation",
+      "Practice Three-Address Code, quadruples/triples, DAGs, and basic block optimizations",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-24",
+    "COA Revision",
+    null,
+    ["Computer Organization and Architecture"],
+    "COA revision: Binary arithmetic, logic circuits & CPU modes",
+    "High",
+    [
+      "Practice 1's/2's complement overflow, Booth's multiplication, and IEEE-754 conversions",
+      "Revise K-map simplification, combinational MUX/adders, and sequential flip-flops/counters",
+      "Drill instruction encoding bit splits and addressing-mode effective address calculations",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-25",
+    "COA Revision",
+    null,
+    ["Computer Organization and Architecture"],
+    "COA revision: Pipelining, hazards & cache memory",
+    "High",
+    [
+      "Practice pipeline speedup, stage latch delay, and CPI with RAW/WAR/WAW hazards",
+      "Drill Direct/Associative/Set-Associative cache Tag/Index/Offset bits and AMAT",
+      "Revise I/O DMA modes, interrupts, and Flynn's taxonomy",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-26",
+    "Compiler + COA Revision",
+    null,
+    ["Compiler Design", "Computer Organization and Architecture"],
+    "Compiler Design + COA combined revision & timed mock",
+    "High",
+    [
+      "Attempt a timed 50-question Compiler Design + COA Paper 2 mock test",
+      "Analyze mistakes across LR tables, TAC, pipelining, and cache hit-ratio numericals",
+      "Schedule weak subtopics for early June final revision",
+    ],
+    true,
+    50
+  ),
+
+  // May 27–31: Remaining subjects, mixed mock tests and error notebook
+  item(
+    "2027-05-27",
+    "SE + PL Revision",
+    null,
+    ["Software Engineering", "Programming Languages"],
+    "Remaining subjects revision: Software Engineering & Programming Languages",
+    "High",
+    [
+      "Revise SDLC models, cohesion/coupling hierarchy, black-box vs white-box testing",
+      "Practice COCOMO estimation, Function Points, and McCabe's Cyclomatic Complexity",
+      "Drill Call-by-Value/Reference/Value-Result/Name, static vs dynamic scoping, and activation records",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-28",
+    "AI + Graphics Revision",
+    null,
+    ["Artificial Intelligence", "Computer Graphics"],
+    "Remaining subjects revision: AI, ML & Computer Graphics",
+    "High",
+    [
+      "Revise BFS/DFS/IDS/A*, Alpha-Beta pruning, FOPL Skolemization, and resolution",
+      "Practice Shannon Entropy, Information Gain, Naive Bayes, and confusion matrix metrics",
+      "Drill 2D/3D homogeneous transformation matrices, Cohen-Sutherland clipping, and projections",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-05-29",
+    "CS Paper 2 Mixed Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+    ],
+    "Mixed CS Paper 2 mock test #1 (Systems + Theory)",
+    "High",
+    [
+      "Attempt a timed 50-question mixed Computer Science Paper 2 mock across Systems and Theory",
+      "Record marks, accuracy, and weak subjects in Mock Tests",
+      "Review every incorrect numerical step-by-step",
+    ],
+    true,
+    50
+  ),
+  item(
+    "2027-05-30",
+    "CS Paper 2 Mixed Mock",
+    null,
+    [
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Mixed CS Paper 2 mock test #2 (Architecture + Core Remaining)",
+    "High",
+    [
+      "Attempt a timed 50-question mixed CS Paper 2 mock covering Compiler, COA, SE, PL, AI, and Graphics",
+      "Log weak subjects and missed formulas in Mock Tests",
+      "Compare accuracy vs May 29 mixed mock",
+    ],
+    true,
+    50
+  ),
+  item(
+    "2027-05-31",
+    "Error Notebook",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "May error notebook audit & pre-June formula consolidation",
+    "High",
+    [
+      "Review every May error-notebook entry across all 12 CS subjects",
+      "Consolidate high-frequency numerical formulas into one rapid-revision sheet",
+      "Verify readiness for June's 3-per-week full-length CS Paper 2 mock schedule",
+    ],
+    true,
+    30
+  ),
+
+  // ==========================================
+  // JUNE 2027 — FINAL REVISION + 3 FULL CS MOCKS / WEEK
+  // ==========================================
+  // Week 1 (Jun 1 – Jun 6): 3 Full-Length CS Mocks (Jun 1, 3, 5)
+  item(
+    "2027-06-01",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #1 (100 questions)",
+    "High",
+    [
+      "Attempt a complete 100-question Computer Science Paper 2 mock in strict exam conditions",
+      "Track time split between conceptual MCQs and multi-step numericals",
+      "Record score, accuracy, and weak subjects in Mock Tests",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-02",
+    "Mock Analysis + DBMS/OS",
+    null,
+    ["DBMS", "Operating Systems"],
+    "Mock #1 analysis + final DBMS & OS subject-wise revision",
+    "High",
+    [
+      "Analyze every wrong and guessed question from Mock #1 and log errors",
+      "Complete final high-yield revision of DBMS (SQL, BCNF, RA) and OS (scheduling, Banker's, paging)",
+      "Drill 25 targeted numericals in weakest DBMS/OS areas",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-06-03",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #2 (100 questions)",
+    "High",
+    [
+      "Attempt the second weekly 100-question Computer Science Paper 2 mock",
+      "Focus on eliminating silly reading errors on assertion/statement questions",
+      "Log score, accuracy, and weak subjects in Mock Tests",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-04",
+    "Mock Analysis + CN/DSA",
+    null,
+    ["Computer Networks", "Data Structures and Algorithms"],
+    "Mock #2 analysis + final CN & DSA subject-wise revision",
+    "High",
+    [
+      "Perform full error breakdown of Mock #2 and update error notebook",
+      "Complete final subject-wise revision of CN (subnetting, sliding window, CRC) and DSA (trees, graphs, DP)",
+      "Practice timed CN and DSA numerical drills",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-06-05",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #3 (100 questions)",
+    "High",
+    [
+      "Attempt the third weekly 100-question Computer Science Paper 2 mock",
+      "Benchmark accuracy vs Mock #1 and Mock #2",
+      "Record weak subjects and flag topics for second revision",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-06",
+    "Weak-Topic & Error Notebook",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+    ],
+    "Week 1 mock analysis, weak-topic revision & error notebook",
+    "High",
+    [
+      "Analyze Mock #3 mistakes and merge Week 1 errors into the error notebook",
+      "Run targeted weak-topic revision on lowest-accuracy Week 1 subjects",
+      "Complete second-revision checkoffs in Revision Manager",
+    ],
+    true,
+    25
+  ),
+
+  // Week 2 (Jun 7 – Jun 13): 3 Full-Length CS Mocks (Jun 7, 9, 11)
+  item(
+    "2027-06-07",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #4 (100 questions)",
+    "High",
+    [
+      "Attempt Week 2 first full-length 100-question CS Paper 2 mock",
+      "Maintain strict question-skipping discipline on lengthy numericals",
+      "Log marks, accuracy, and weak subjects in Mock Tests",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-08",
+    "Mock Analysis + Discrete/TOC",
+    null,
+    ["Discrete Mathematics", "Theory of Computation"],
+    "Mock #4 analysis + final Discrete Math & TOC subject-wise revision",
+    "High",
+    [
+      "Analyze Mock #4 mistakes and update error notebook",
+      "Complete final revision of Discrete Math (logic, posets, combinatorics, graphs) and TOC (DFA, CNF, PDA, decidability)",
+      "Drill 25 high-yield Discrete Math & TOC numericals",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-06-09",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #5 (100 questions)",
+    "High",
+    [
+      "Attempt Week 2 second full-length 100-question CS Paper 2 mock",
+      "Monitor accuracy across match-the-following and assertion/reason items",
+      "Record score and weak subjects in Mock Tests",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-10",
+    "Mock Analysis + Compiler/COA",
+    null,
+    ["Compiler Design", "Computer Organization and Architecture"],
+    "Mock #5 analysis + final Compiler & COA subject-wise revision",
+    "High",
+    [
+      "Review every Mock #5 error and update error notebook entries",
+      "Complete final subject-wise revision of Compiler (FIRST/FOLLOW, LL(1)/LR, TAC) and COA (pipelining, cache, IEEE-754)",
+      "Drill Compiler and COA numerical practice sets",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-06-11",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #6 (100 questions)",
+    "High",
+    [
+      "Attempt Week 2 third full-length 100-question CS Paper 2 mock",
+      "Compare score trend across Mocks #1–#6",
+      "Tag recurring weak subjects for weekend revision",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-12",
+    "Mock Analysis + Remaining",
+    null,
+    [
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Mock #6 analysis + final SE, PL, AI & Graphics revision",
+    "High",
+    [
+      "Analyze Mock #6 mistakes and log recurring conceptual gaps",
+      "Complete final subject-wise revision of SE (COCOMO, cyclomatic complexity), PL, AI (A*, entropy), and Computer Graphics",
+      "Practice numericals from these four scoring subjects",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-06-13",
+    "Numerical + Error Notebook",
+    null,
+    [
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+    ],
+    "Week 2 numerical practice & error notebook consolidation",
+    "High",
+    [
+      "Drill all Numerical Tracker topics still marked Not Started or Practicing",
+      "Review Week 2 error notebook entries thoroughly",
+      "Update 2nd-revision completion status for weak subjects",
+    ],
+    true,
+    30
+  ),
+
+  // Week 3 (Jun 14 – Jun 20): 3 Full-Length CS Mocks (Jun 14, 16, 18)
+  item(
+    "2027-06-14",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #7 (100 questions)",
+    "High",
+    [
+      "Attempt Week 3 first full-length 100-question CS Paper 2 mock",
+      "Aim for high first-pass accuracy on direct concept questions",
+      "Record score, accuracy, and weak subjects in Mock Tests",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-15",
+    "Mock Analysis + Systems Numericals",
+    null,
+    ["DBMS", "Operating Systems", "Computer Networks", "Computer Organization and Architecture"],
+    "Mock #7 analysis & systems numerical practice",
+    "High",
+    [
+      "Analyze Mock #7 mistakes and note speed bottlenecks",
+      "Practice high-yield numericals across DBMS, OS, CN, and COA",
+      "Revise weak topics surfaced in Mock #7",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-06-16",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #8 (100 questions)",
+    "High",
+    [
+      "Attempt Week 3 second full-length 100-question CS Paper 2 mock",
+      "Test second-pass numerical triage strategy",
+      "Log marks, accuracy, and weak subjects",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-17",
+    "Mock Analysis + Theory Numericals",
+    null,
+    ["Data Structures and Algorithms", "Discrete Mathematics", "Theory of Computation", "Compiler Design"],
+    "Mock #8 analysis & theory/algorithm numerical practice",
+    "High",
+    [
+      "Analyze Mock #8 errors and update error notebook",
+      "Drill numericals across DSA, Discrete Math, TOC, and Compiler Design",
+      "Complete pending second revisions for flagged theory topics",
+    ],
+    true,
+    30
+  ),
+  item(
+    "2027-06-18",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #9 (100 questions)",
+    "High",
+    [
+      "Attempt Week 3 third full-length 100-question CS Paper 2 mock",
+      "Check consistency of score and accuracy against JRF target",
+      "Log results and weak subjects in Mock Tests",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-19",
+    "Mock Analysis + Weak Topics",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+    ],
+    "Mock #9 analysis & weak-topic revision cycle",
+    "High",
+    [
+      "Perform thorough Mock #9 question-by-question error review",
+      "Revisit the lowest-scoring topics identified by Mock Tests and PYQ logs",
+      "Drill missed PYQ patterns without skipping steps",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-06-20",
+    "Error Notebook",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Week 3 error notebook & formula sheet audit",
+    "High",
+    [
+      "Read through complete error notebook across all 12 CS subjects",
+      "Verify all formulas for scheduling, subnetting, cache, B-tree, and COCOMO",
+      "Clear overdue revisions in Revision Manager",
+    ],
+    true,
+    20
+  ),
+
+  // Week 4 (Jun 21 – Jun 27): 3 Full-Length CS Mocks (Jun 21, 23, 25)
+  item(
+    "2027-06-21",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #10 (100 questions)",
+    "High",
+    [
+      "Attempt Week 4 first full-length 100-question CS Paper 2 mock",
+      "Maintain steady pacing across all 100 Computer Science questions",
+      "Log score, accuracy, and weak subjects",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-22",
+    "Mock Analysis + Rapid Revision",
+    null,
+    ["DBMS", "Operating Systems", "Computer Networks", "Data Structures and Algorithms", "Compiler Design", "Computer Organization and Architecture"],
+    "Mock #10 analysis & weak-subject rapid revision (Part 1)",
+    "High",
+    [
+      "Analyze Mock #10 mistakes and record remaining traps in error notebook",
+      "Rapid-revise weak topics across Systems, DSA, Compiler, and COA",
+      "Drill 20–25 targeted numericals in low-accuracy areas",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-06-23",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #11 (100 questions)",
+    "High",
+    [
+      "Attempt Week 4 second full-length 100-question CS Paper 2 mock",
+      "Verify high accuracy on familiar PYQ concepts",
+      "Update Mock Tests tracker with score and weak subjects",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-24",
+    "Mock Analysis + Rapid Revision",
+    null,
+    ["Discrete Mathematics", "Theory of Computation", "Software Engineering", "Programming Languages", "Artificial Intelligence", "Computer Graphics"],
+    "Mock #11 analysis & weak-subject rapid revision (Part 2)",
+    "High",
+    [
+      "Analyze Mock #11 mistakes and check error notebook patterns",
+      "Rapid-revise weak topics across Discrete Math, TOC, SE, PL, AI, and Graphics",
+      "Drill final numerical edge cases (graphs, CNF/PDA, A*, entropy, transforms)",
+    ],
+    true,
+    25
+  ),
+  item(
+    "2027-06-25",
+    "Full CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Full-length CS Paper 2 mock test #12 (100 questions)",
+    "High",
+    [
+      "Attempt Week 4 third full-length 100-question CS Paper 2 mock",
+      "Validate exam-day composure and calculation speed",
+      "Record score and weak subjects in Mock Tests",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-26",
+    "Mock Analysis + Error Notebook",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Mock #12 analysis, numerical formulas & error notebook pass",
+    "High",
+    [
+      "Review Mock #12 mistakes and finalize error-notebook highlights",
+      "Practice short numerical check-sums across weak topics",
+      "Verify all critical Revision Manager items are resolved",
+    ],
+    true,
+    20
+  ),
+  item(
+    "2027-06-27",
+    "Final Revision",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Complete CS Paper 2 rapid formula & theorem revision",
+    "High",
+    [
+      "Run a crisp rapid pass over formulas, complexity tables, and decidability charts",
+      "Avoid new unstudied material; consolidate high-confidence scoring areas",
+      "Review final revision notes across all 12 subjects",
+    ],
+    true,
+    20
+  ),
+
+  // Final Stretch (Jun 28 – Jun 30)
+  item(
+    "2027-06-28",
+    "Final CS Paper 2 Mock",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Final full-length CS Paper 2 mock test #13 & pacing check",
+    "High",
+    [
+      "Attempt final full-length 100-question CS Paper 2 dress-rehearsal mock",
+      "Confirm smooth pacing and calm accuracy without rushing",
+      "Log final mock score and quick error takeaways",
+    ],
+    true,
+    100
+  ),
+  item(
+    "2027-06-29",
+    "Error Notebook & Weak Topics",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Final error notebook & weak-topic recall",
+    "Medium",
+    [
+      "Do a light, focused pass through your error notebook and 2nd-revision highlights",
+      "Review high-yield formulas without overloading on heavy new problem sets",
+      "Confirm exam logistics and rest plan",
+    ],
+    true,
+    15
+  ),
+  item(
+    "2027-06-30",
+    "Final Exam Preparation",
+    null,
+    [
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks",
+      "Data Structures and Algorithms",
+      "Discrete Mathematics",
+      "Theory of Computation",
+      "Compiler Design",
+      "Computer Organization and Architecture",
+      "Software Engineering",
+      "Programming Languages",
+      "Artificial Intelligence",
+      "Computer Graphics",
+    ],
+    "Final revision and exam-ready preparation",
+    "Low",
+    [
+      "Skim summary flashcards, core definitions, and formula sheets calmly",
+      "Review exam-day time allocation strategy for Computer Science Paper 2",
+      "Rest well and stay confident for the June 2027 UGC NET & JRF exam",
+    ],
+    true,
+    10
   ),
 ];
 

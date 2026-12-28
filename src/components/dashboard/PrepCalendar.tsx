@@ -16,6 +16,8 @@ const MONTH_INDEX: Record<RoadmapMonthKey, number> = {
   "2027-02": 2,
   "2027-03": 3,
   "2027-04": 4,
+  "2027-05": 5,
+  "2027-06": 6,
 };
 
 export function PrepCalendar() {
@@ -28,7 +30,11 @@ export function PrepCalendar() {
         ? "2027-03"
         : todayISO.startsWith("2027-04")
           ? "2027-04"
-          : "2027-01";
+          : todayISO.startsWith("2027-05")
+            ? "2027-05"
+            : todayISO.startsWith("2027-06")
+              ? "2027-06"
+              : "2027-01";
 
   const [month, setMonth] = useState<RoadmapMonthKey>(initialMonth);
   const [selectedDay, setSelectedDay] = useState<string>(
@@ -52,7 +58,7 @@ export function PrepCalendar() {
           <CalendarDays className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
           <div>
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Preparation Calendar (Jan – Apr 2027)
+              Preparation Calendar (Jan – Jun 2027)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Click any date to inspect its syllabus target
@@ -128,6 +134,12 @@ export function PrepCalendar() {
                   <span>{dayNum}</span>
                   {topic?.isMockOrRevisionDay && (
                     <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-rose-500" />
+                  )}
+                  {state.settings.examTargetDate === dateISO && (
+                    <span
+                      className="absolute left-1 top-1 h-1.5 w-1.5 rounded-full bg-amber-500"
+                      title="Configured Exam Date"
+                    />
                   )}
                   {isToday && (
                     <span className="absolute bottom-0.5 h-1 w-3 rounded-full bg-indigo-600 dark:bg-indigo-400" />

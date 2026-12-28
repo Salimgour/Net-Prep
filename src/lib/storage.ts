@@ -1,3 +1,4 @@
+import { SUBJECT_NAMES } from "@/data/subjects";
 import {
   DailyStudyLog,
   MockTestEntry,
@@ -6,11 +7,12 @@ import {
   RevisionItem,
   RoadmapProgressItem,
   StudySettings,
+  SubjectName,
   TrackerState,
 } from "@/types/tracker";
 
 export const STORAGE_KEY = "net_cs_jrf_tracker_2027_v1";
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export const DEFAULT_SETTINGS: StudySettings = {
   dailyStudyTargetMinutes: 240, // 4 hours
@@ -21,8 +23,8 @@ export const DEFAULT_SETTINGS: StudySettings = {
   dailyPyqTarget: 20,
   weeklyMockQuestionTarget: 45, // 40-50 questions
   prepStartDate: "2027-01-01",
-  examTargetLabel: "UGC NET & JRF — June 2027",
-  examTargetDate: "2027-06-15",
+  examTargetLabel: "UGC NET CS (Paper 2) & JRF — June 2027",
+  examTargetDate: "",
   theme: "system",
   geminiModel: "gemini-2.5-flash",
 };
@@ -57,6 +59,11 @@ export function sanitizeTrackerState(raw: unknown): TrackerState {
   const base = createDefaultState();
   if (!isPlainObject(raw)) return base;
 
+  const sourceVersion =
+    typeof raw.schemaVersion === "number" && Number.isFinite(raw.schemaVersion)
+      ? raw.schemaVersion
+      : 1;
+
   // Settings
   const rawSettings = isPlainObject(raw.settings) ? raw.settings : {};
   const theme =
@@ -65,6 +72,23 @@ export function sanitizeTrackerState(raw: unknown): TrackerState {
     rawSettings.theme === "system"
       ? rawSettings.theme
       : DEFAULT_SETTINGS.theme;
+
+  const rawExamDate = sanitizeString(
+    rawSettings.examTargetDate,
+    DEFAULT_SETTINGS.examTargetDate
+  );
+  // Migrate v1 placeholder date ("2027-06-15") -> "" so no invented exam date is assumed
+  const migratedExamDate =
+    sourceVersion < 2 && rawExamDate === "2027-06-15" ? "" : rawExamDate;
+
+  const rawExamLabel = sanitizeString(
+    rawSettings.examTargetLabel,
+    DEFAULT_SETTINGS.examTargetLabel
+  );
+  const migratedExamLabel =
+    sourceVersion < 2 && rawExamLabel === "UGC NET & JRF — June 2027"
+      ? DEFAULT_SETTINGS.examTargetLabel
+      : rawExamLabel;
 
   const settings: StudySettings = {
     dailyStudyTargetMinutes: sanitizeNumber(
@@ -106,14 +130,8 @@ export function sanitizeTrackerState(raw: unknown): TrackerState {
       rawSettings.prepStartDate,
       DEFAULT_SETTINGS.prepStartDate
     ),
-    examTargetLabel: sanitizeString(
-      rawSettings.examTargetLabel,
-      DEFAULT_SETTINGS.examTargetLabel
-    ),
-    examTargetDate: sanitizeString(
-      rawSettings.examTargetDate,
-      DEFAULT_SETTINGS.examTargetDate
-    ),
+    examTargetLabel: migratedExamLabel,
+    examTargetDate: migratedExamDate,
     theme,
     geminiModel:
       sanitizeString(rawSettings.geminiModel, DEFAULT_SETTINGS.geminiModel).trim() ||
@@ -136,6 +154,7 @@ export function sanitizeTrackerState(raw: unknown): TrackerState {
         numericalDone: Boolean(val.numericalDone),
         pyqDone: Boolean(val.pyqDone),
         revisionDone: Boolean(val.revisionDone),
+        secondRevisionDone: Boolean(val.secondRevisionDone),
         notes: sanitizeString(val.notes, ""),
         manualStatus: manual,
         updatedAt: typeof val.updatedAt === "string" ? val.updatedAt : undefined,
@@ -225,16 +244,29 @@ export function sanitizeTrackerState(raw: unknown): TrackerState {
         Math.max(0, attempted - correct),
         sanitizeNumber(entry.incorrectAnswers, 0, 0)
       );
+      const manualAccuracy =
+        typeof entry.manualAccuracy === "number" &&
+        Number.isFinite(entry.manualAccuracy)
+          ? Math.min(100, Math.max(0, entry.manualAccuracy))
+          : null;
+      const weakSubjects = Array.isArray(entry.weakSubjects)
+        ? entry.weakSubjects.filter(
+            (s): s is SubjectName =>
+              typeof s === "string" && SUBJECT_NAMES.includes(s as SubjectName)
+          )
+        : [];
       mockTests.push({
         id: sanitizeString(entry.id, `mock-${Date.now()}`),
         testName: entry.testName,
         date: sanitizeString(entry.date, ""),
-        paperOrSubject: sanitizeString(entry.paperOrSubject, "Full Mock"),
+        paperOrSubject: sanitizeString(entry.paperOrSubject, "CS Paper 2 Mock"),
         marksObtained,
         totalMarks,
         questionsAttempted: attempted,
         correctAnswers: correct,
         incorrectAnswers: incorrect,
+        manualAccuracy,
+        weakSubjects,
         weakTopics: Array.isArray(entry.weakTopics)
           ? entry.weakTopics.filter((t): t is string => typeof t === "string")
           : [],
@@ -260,6 +292,7 @@ export function sanitizeTrackerState(raw: unknown): TrackerState {
         roadmapId: typeof item.roadmapId === "string" ? item.roadmapId : undefined,
         scheduledDate: sanitizeString(item.scheduledDate, ""),
         priority,
+        revisionCycle: item.revisionCycle === 2 ? 2 : 1,
         completed: Boolean(item.completed),
         completedAt: typeof item.completedAt === "string" ? item.completedAt : undefined,
         notes: sanitizeString(item.notes, ""),

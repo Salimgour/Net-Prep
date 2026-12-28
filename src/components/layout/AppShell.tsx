@@ -131,11 +131,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="mt-2.5 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
               <span>{roadmapStats.percent}% completed</span>
-              {daysToExam !== null && (
-                <span>
-                  {daysToExam >= 0 ? `${daysToExam}d to exam` : "Exam passed"}
-                </span>
-              )}
+              <span>
+                {daysToExam !== null
+                  ? daysToExam >= 0
+                    ? `${daysToExam}d to exam`
+                    : "Exam passed"
+                  : "June 2027"}
+              </span>
             </div>
           </div>
         </div>
@@ -216,9 +218,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {daysToExam !== null && daysToExam >= 0 && (
+            {daysToExam !== null && daysToExam >= 0 ? (
               <span className="hidden rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 sm:inline-flex dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
                 {daysToExam} days left
+              </span>
+            ) : (
+              <span className="hidden rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                Target: June 2027
               </span>
             )}
             <button

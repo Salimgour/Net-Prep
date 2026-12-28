@@ -533,22 +533,35 @@ export function SettingsView() {
                   required
                   value={form.examTargetLabel}
                   onChange={(e) => updateField("examTargetLabel", e.target.value)}
-                  placeholder="UGC NET & JRF — June 2027"
+                  placeholder="UGC NET CS (Paper 2) & JRF — June 2027"
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Target Exam Date
-                </label>
+                <div className="mb-1 flex items-center justify-between">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                    Official June 2027 Exam Date (Optional)
+                  </label>
+                  {form.examTargetDate && (
+                    <button
+                      type="button"
+                      onClick={() => updateField("examTargetDate", "")}
+                      className="text-[11px] font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                    >
+                      Clear Date
+                    </button>
+                  )}
+                </div>
                 <input
                   type="date"
-                  required
                   value={form.examTargetDate}
                   onChange={(e) => updateField("examTargetDate", e.target.value)}
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
+                <p className="mt-1 text-[11px] text-slate-400">
+                  Leave blank until the official June 2027 NTA date is announced; countdown &amp; final prep days adjust automatically once entered.
+                </p>
               </div>
             </div>
 

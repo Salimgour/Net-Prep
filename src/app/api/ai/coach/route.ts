@@ -182,10 +182,10 @@ export async function POST(request: Request) {
 
     if (mode === "analyze") {
       const systemInstruction = [
-        "You are an expert UGC NET & JRF Computer Science and Applications academic mentor.",
+        "You are an expert UGC NET & JRF Computer Science (Paper 2 only) academic mentor.",
         "Analyze ONLY the real student preparation metrics provided in the JSON snapshot.",
-        "Be honest, constructive, concrete, and tailored to UGC NET CS & JRF June 2027.",
-        "If the student has 0 logs or 0 mock tests yet, acknowledge the early/pre-start stage and build a smart launch plan around their upcoming Jan–Apr 2027 roadmap and high-yield numerical topics.",
+        "Be honest, constructive, concrete, and tailored to UGC NET CS (Paper 2) & JRF June 2027 (do not include Paper 1).",
+        "If the student has 0 logs or 0 mock tests yet, acknowledge the early/pre-start stage and build a smart launch plan around their Jan–Jun 2027 roadmap and high-yield numerical topics.",
         `Valid subject values for suggestedRevisions.subject: ${SUBJECT_NAMES.join(", ")}, or "Mixed / General".`,
         "Return 2 to 5 concrete suggestedRevisions with daysFromNow between 0 and 14, and 3 to 5 recommendedPlan steps.",
       ].join(" ");

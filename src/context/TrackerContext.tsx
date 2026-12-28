@@ -34,7 +34,8 @@ type RoadmapCheckboxField =
   | "conceptDone"
   | "numericalDone"
   | "pyqDone"
-  | "revisionDone";
+  | "revisionDone"
+  | "secondRevisionDone";
 
 interface TrackerContextValue {
   state: TrackerState;
@@ -250,8 +251,9 @@ export function TrackerProvider({ children }: { children: React.ReactNode }) {
             ...prev.roadmapProgress,
             [id]: {
               ...existing,
-              [field]: !existing[field],
-              manualStatus: null,
+              [field]: !Boolean(existing[field]),
+              manualStatus:
+                field === "secondRevisionDone" ? existing.manualStatus : null,
               updatedAt: now,
             },
           },

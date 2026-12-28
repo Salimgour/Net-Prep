@@ -11,7 +11,7 @@ import {
 import { ImportanceBadge, StatusBadge, SubjectBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { useTracker } from "@/context/TrackerContext";
-import { addDaysISO, formatReadableDate } from "@/lib/date";
+import { addDaysISO, diffDaysISO, formatReadableDate } from "@/lib/date";
 import {
   getDefaultRoadmapProgressItem,
   getRoadmapItemStatus,
@@ -55,6 +55,10 @@ export function RoadmapDayCard({
     ? addDaysISO(todayISO, 3)
     : addDaysISO(item.date, 3);
 
+  const pyqGoal = item.pyqTarget ?? state.settings.dailyPyqTarget;
+  const examDate = state.settings.examTargetDate;
+  const daysToExamFromDay = examDate ? diffDaysISO(item.date, examDate) : null;
+
   return (
     <Card
       className={`p-4 transition-colors ${
@@ -77,14 +81,34 @@ export function RoadmapDayCard({
               label={item.subjectLabel}
             />
             <ImportanceBadge level={item.numericalImportance} />
+            <span className="inline-flex items-center rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
+              PYQ Target: {pyqGoal} Qs
+            </span>
             {item.isMockOrRevisionDay && (
               <span className="inline-flex items-center rounded-md bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white">
-                Milestone Mock
+                Revision / Mock
               </span>
             )}
             {todayISO === item.date && (
               <span className="inline-flex items-center rounded-md bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white">
                 Today
+              </span>
+            )}
+            {daysToExamFromDay === 0 && (
+              <span className="inline-flex items-center rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                Configured Exam Date
+              </span>
+            )}
+            {daysToExamFromDay !== null &&
+              daysToExamFromDay > 0 &&
+              daysToExamFromDay <= 5 && (
+                <span className="inline-flex items-center rounded-md bg-amber-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                  Final Prep (D-{daysToExamFromDay})
+                </span>
+              )}
+            {daysToExamFromDay !== null && daysToExamFromDay < 0 && (
+              <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                Post-Exam Buffer
               </span>
             )}
           </div>
@@ -187,21 +211,35 @@ export function RoadmapDayCard({
         })}
       </div>
 
-      {/* Expandable Notes & Revision Action */}
+      {/* Expandable Notes, 2nd Revision & Revision Action */}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
-        >
-          <StickyNote className="h-3.5 w-3.5" />
-          <span>{progress.notes ? "Edit Notes" : "Add Notes"}</span>
-          {expanded ? (
-            <ChevronUp className="h-3.5 w-3.5" />
-          ) : (
-            <ChevronDown className="h-3.5 w-3.5" />
-          )}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+          >
+            <StickyNote className="h-3.5 w-3.5" />
+            <span>{progress.notes ? "Edit Notes" : "Add Notes"}</span>
+            {expanded ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+            <input
+              type="checkbox"
+              checked={Boolean(progress.secondRevisionDone)}
+              onChange={() =>
+                toggleRoadmapCheckbox(item.id, "secondRevisionDone")
+              }
+              className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span>2nd Revision</span>
+          </label>
+        </div>
 
         <button
           type="button"

@@ -14,6 +14,8 @@ const MONTH_INDEX: Record<RoadmapMonthKey, number> = {
   "2027-02": 2,
   "2027-03": 3,
   "2027-04": 4,
+  "2027-05": 5,
+  "2027-06": 6,
 };
 
 export function RoadmapCalendar({
@@ -120,6 +122,11 @@ export function RoadmapCalendar({
                   {todayISO === dateISO && (
                     <span className="rounded bg-blue-600 px-1 text-[9px] font-semibold text-white">
                       Today
+                    </span>
+                  )}
+                  {state.settings.examTargetDate === dateISO && (
+                    <span className="rounded bg-rose-600 px-1 text-[9px] font-semibold text-white">
+                      Exam
                     </span>
                   )}
                   {topic.numericalImportance === "High" && (

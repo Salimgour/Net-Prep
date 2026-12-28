@@ -30,7 +30,7 @@ export function buildCoachSnapshot(
   const daysUntilExam =
     todayISO && state.settings.examTargetDate
       ? diffDaysISO(todayISO, state.settings.examTargetDate)
-      : 0;
+      : null;
 
   const nextTopics = ROADMAP_DATA.filter(
     (item) => getRoadmapItemStatus(item.id, state.roadmapProgress) !== "Completed"

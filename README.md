@@ -9,18 +9,18 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons, and Rec
 ## Key Features
 
 1. **Dashboard (`/`)**
-   - Overall syllabus completion percentage & `completed / 120` topic counter
-   - Study streak tracker, total study hours, total PYQs solved, and average PYQ accuracy
+   - Total Jan–Jun 2027 roadmap (181 days) completion, month-wise progress (Jan–Jun), and exam countdown (configurable official June 2027 date)
+   - Study streak tracker, total study hours, total PYQs solved, average PYQ accuracy, mock test performance, numerical mastery, and revision completion
    - Daily targets breakdown (Concept 90m, Numerical 60m, PYQ 60m, Revision 30m — 4h total, 20 PYQs/day, 40–50 weekly mock Qs)
    - Interactive weekly study hours chart (Recharts) & subject-wise syllabus progress chart
    - Today's pending tasks with quick checkboxes & upcoming revision alerts
-   - Interactive Jan–Apr 2027 preparation calendar
+   - Interactive Jan–Jun 2027 preparation calendar
 
 2. **Daily Roadmap (`/roadmap`)**
-   - Complete 120-day schedule from **January 1, 2027 to April 30, 2027**
-   - Filter by month, subject, status (`Not Started` / `In Progress` / `Completed`), numerical importance (`High` / `Medium` / `Low`), and search query
+   - Complete 181-day Computer Science (Paper 2) schedule from **January 1, 2027 to June 30, 2027**
+   - Month filters (**January | February | March | April | May | June**), subject, status (`Not Started` / `In Progress` / `Completed`), numerical importance (`High` / `Medium` / `Low`), and search query
    - Switch between **List View** and **Calendar View**
-   - Per-day learning objectives, 4 task checkboxes (Concept, Numerical, PYQ, Revision), notes field, auto/manual status, and one-click revision scheduling
+   - Per-day learning objectives, PYQ target, 4 completion checkboxes (Concept, Numerical, PYQ, Revision), 2nd revision tracking, notes field, auto/manual status, and one-click revision scheduling
 
 3. **Subject Progress (`/subjects`)**
    - Cards for all 12 UGC NET CS subjects (DBMS, OS, CN, DSA, Discrete Math, TOC, Compiler Design, COA, Software Engineering, Programming Languages, AI, Computer Graphics)
@@ -36,12 +36,14 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons, and Rec
    - Track status (`Not Started` / `Practicing` / `Strong`), increment question counts (`+1`, `+5`, `+10`), and add custom numerical topics
 
 6. **Mock Tests (`/mock-tests`)**
-   - Record test scores, attempted/correct/incorrect counts, and weak topics with input validation
-   - Score trend and accuracy trend charts plus recurring weak-topic aggregation with one-click revision scheduling
+   - Dedicated May 2027 and June 2027 (3 full CS Paper 2 mocks/week) sections
+   - Record marks, attempted, correct/incorrect, manual or auto accuracy, weak subjects, and weak topics
+   - Score trend and accuracy trend charts plus weak-subject & weak-topic aggregation with one-click revision scheduling
 
 7. **Revision Manager (`/revision`)**
-   - Schedule revisions from roadmap topics or custom entries with spaced-repetition presets (`+1d`, `+3d`, `+7d`, `+15d`, `+30d`)
-   - Separate Overdue, Due Today, Upcoming Pending, and Completed sections
+   - First revision and second revision cycle tracking across roadmap and scheduled topics
+   - Revision Analytics highlighting completed topics needing revision and weak topics derived from PYQ accuracy, mock tests, and numerical mastery gaps
+   - Spaced-repetition presets (`+1d`, `+3d`, `+7d`, `+15d`, `+30d`) and Overdue/Due Today/Upcoming/Completed buckets
 
 8. **AI Study Coach (`/ai-coach`)**
    - Powered by Google Gemini (`@google/genai`)
@@ -78,7 +80,7 @@ src/
 │   └── TrackerContext.tsx   # Central React Context + localStorage sync + theme
 ├── data/
 │   ├── numericals.ts        # Editable high-importance numerical topics
-│   ├── roadmap.ts           # Editable Jan–Apr 2027 120-day syllabus data
+│   ├── roadmap.ts           # Editable Jan–Jun 2027 181-day syllabus data
 │   └── subjects.ts          # 12 subject definitions & colors
 ├── lib/
 │   ├── date.ts              # Local calendar date & streak utilities
@@ -126,7 +128,7 @@ npm run start
 
 ## Editing the Roadmap Data
 
-All 120 daily syllabus topics are separated cleanly from UI components in [`src/data/roadmap.ts`](src/data/roadmap.ts), subject metadata lives in [`src/data/subjects.ts`](src/data/subjects.ts), and high-weightage numerical practice topics live in [`src/data/numericals.ts`](src/data/numericals.ts). You can update topics, learning objectives, or numerical importance tags directly in those files without touching any UI code.
+All 181 daily syllabus topics (January 1 – June 30, 2027) are separated cleanly from UI components in [`src/data/roadmap.ts`](src/data/roadmap.ts), subject metadata lives in [`src/data/subjects.ts`](src/data/subjects.ts), and high-weightage numerical practice topics live in [`src/data/numericals.ts`](src/data/numericals.ts). You can update topics, learning objectives, or numerical importance tags directly in those files without touching any UI code.
 
 ---
 

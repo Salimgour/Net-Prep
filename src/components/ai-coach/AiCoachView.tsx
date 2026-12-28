@@ -410,7 +410,7 @@ export function AiCoachView() {
               <EmptyState
                 icon={<Sparkles className="h-5 w-5" />}
                 title="No AI Progress Analysis Yet"
-                description="Click 'Analyze My Progress' above to let Gemini evaluate your 120-day roadmap completion, PYQ accuracy, numerical mastery gaps, and mock test weak topics."
+                description="Click 'Analyze My Progress' above to let Gemini evaluate your 181-day Jan–Jun roadmap completion, PYQ accuracy, numerical mastery gaps, and mock test weak topics."
                 action={
                   <button
                     type="button"

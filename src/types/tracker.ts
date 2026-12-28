@@ -30,7 +30,13 @@ export type NumericalImportance = "High" | "Medium" | "Low";
 
 export type RoadmapStatus = "Not Started" | "In Progress" | "Completed";
 
-export type RoadmapMonthKey = "2027-01" | "2027-02" | "2027-03" | "2027-04";
+export type RoadmapMonthKey =
+  | "2027-01"
+  | "2027-02"
+  | "2027-03"
+  | "2027-04"
+  | "2027-05"
+  | "2027-06";
 
 export interface RoadmapTopic {
   /** ISO date string YYYY-MM-DD (also serves as stable unique ID) */
@@ -46,6 +52,8 @@ export interface RoadmapTopic {
   topic: string;
   learningObjectives: string[];
   numericalImportance: NumericalImportance;
+  /** Target PYQ / mock questions for this day (defaults to settings.dailyPyqTarget if omitted) */
+  pyqTarget?: number;
   isMockOrRevisionDay?: boolean;
 }
 
@@ -54,6 +62,8 @@ export interface RoadmapProgressItem {
   numericalDone: boolean;
   pyqDone: boolean;
   revisionDone: boolean;
+  /** Tracks second revision pass without altering existing first revision status */
+  secondRevisionDone?: boolean;
   notes: string;
   /** Optional explicit override; null/undefined means derived automatically from checkboxes */
   manualStatus?: RoadmapStatus | null;
@@ -102,6 +112,10 @@ export interface MockTestEntry {
   questionsAttempted: number;
   correctAnswers: number;
   incorrectAnswers: number;
+  /** Optional manual accuracy percentage override (0-100); null/undefined derives from correct/attempted */
+  manualAccuracy?: number | null;
+  /** Weak CS subjects identified in this test */
+  weakSubjects?: SubjectName[];
   weakTopics: string[];
   notes?: string;
   createdAt: string;
@@ -116,6 +130,8 @@ export interface RevisionItem {
   roadmapId?: string;
   scheduledDate: string; // YYYY-MM-DD
   priority: RevisionPriority;
+  /** 1 = First Revision, 2 = Second Revision */
+  revisionCycle?: 1 | 2;
   completed: boolean;
   completedAt?: string;
   notes: string;
@@ -133,8 +149,9 @@ export interface StudySettings {
   dailyPyqTarget: number; // default 20
   weeklyMockQuestionTarget: number; // default 45 (40-50)
   prepStartDate: string; // default 2027-01-01
-  examTargetLabel: string; // default "UGC NET & JRF — June 2027"
-  examTargetDate: string; // default 2027-06-15
+  examTargetLabel: string; // default "UGC NET CS & JRF — June 2027"
+  /** Optional exact official exam date YYYY-MM-DD; empty string when not yet announced */
+  examTargetDate: string;
   theme: ThemePreference;
   geminiModel: string; // default "gemini-2.5-flash"
 }

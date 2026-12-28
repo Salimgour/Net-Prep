@@ -16,6 +16,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ROADMAP_DATA, ROADMAP_MONTHS } from "@/data/roadmap";
 import { SUBJECT_NAMES } from "@/data/subjects";
 import { useTracker } from "@/context/TrackerContext";
+import { diffDaysISO, formatReadableDate } from "@/lib/date";
 import { getOverallRoadmapStats, getRoadmapItemStatus } from "@/lib/metrics";
 import {
   NumericalImportance,
@@ -35,7 +36,9 @@ export function RoadmapView() {
     paramMonth === "2027-01" ||
     paramMonth === "2027-02" ||
     paramMonth === "2027-03" ||
-    paramMonth === "2027-04"
+    paramMonth === "2027-04" ||
+    paramMonth === "2027-05" ||
+    paramMonth === "2027-06"
       ? paramMonth
       : "all";
 
@@ -60,7 +63,7 @@ function RoadmapViewInner({
   initialMonth: RoadmapMonthKey | "all";
   initialSubject: SubjectName | "all";
 }) {
-  const { state, addRevisionItem } = useTracker();
+  const { state, todayISO, addRevisionItem } = useTracker();
 
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
   const [monthFilter, setMonthFilter] = useState<RoadmapMonthKey | "all">(
@@ -149,8 +152,8 @@ function RoadmapViewInner({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Daily Roadmap (Jan – Apr 2027)"
-        description="120-day structured syllabus plan covering all 12 UGC NET CS subjects, practice PYQs, and checkpoint mocks."
+        title="Daily Roadmap (Jan – Jun 2027)"
+        description="181-day Computer Science (Paper 2) schedule: core syllabus (Jan–Apr), subject revision & mocks (May), and full-length mock testing & final prep (June)."
         actions={
           <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-800">
             <button
@@ -205,6 +208,24 @@ function RoadmapViewInner({
             <ProgressBar value={stats.percent} heightClass="h-2" />
           </div>
         </div>
+        {state.settings.examTargetDate && todayISO && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5 text-xs dark:border-slate-800">
+            <span className="text-slate-600 dark:text-slate-300">
+              Configured Exam Date:{" "}
+              <strong className="text-slate-900 dark:text-slate-100">
+                {formatReadableDate(state.settings.examTargetDate, true)}
+              </strong>
+            </span>
+            <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+              {(() => {
+                const rem = diffDaysISO(todayISO, state.settings.examTargetDate);
+                return rem >= 0
+                  ? `${rem} days remaining until exam`
+                  : "Exam date passed";
+              })()}
+            </span>
+          </div>
+        )}
       </Card>
 
       {viewMode === "calendar" ? (
@@ -227,20 +248,21 @@ function RoadmapViewInner({
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
                 }`}
               >
-                All 120 Days
+                All ({ROADMAP_DATA.length} Days)
               </button>
               {ROADMAP_MONTHS.map((m) => (
                 <button
                   key={m.key}
                   type="button"
                   onClick={() => setMonthFilter(m.key)}
+                  title={`${m.label} — ${m.subtitle}`}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     monthFilter === m.key
                       ? "bg-indigo-600 text-white"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
                   }`}
                 >
-                  {m.shortLabel} — {m.subtitle}
+                  {m.label.replace(" 2027", "")}
                 </button>
               ))}
             </div>

@@ -6,11 +6,14 @@ import {
   AlertCircle,
   ArrowRight,
   BookOpenCheck,
+  Calculator,
   CalendarClock,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
   Flame,
   ListTodo,
+  RotateCcw,
   Sparkles,
   Target,
   TrendingUp,
@@ -41,7 +44,10 @@ import {
   getAllSubjectsProgress,
   getDefaultRoadmapProgressItem,
   getMockTestStats,
+  getMonthlyRoadmapProgress,
+  getNumericalMasterySummary,
   getOverallRoadmapStats,
+  getRevisionAnalytics,
   getRevisionBuckets,
   getRoadmapItemStatus,
   getStudyMetrics,
@@ -89,6 +95,40 @@ export function DashboardView() {
     [state.mockTests, todayISO]
   );
 
+  const monthlyRoadmapProgress = useMemo(
+    () => getMonthlyRoadmapProgress(state.roadmapProgress),
+    [state.roadmapProgress]
+  );
+
+  const numericalMastery = useMemo(
+    () =>
+      getNumericalMasterySummary(
+        state.numericalProgress,
+        state.customNumericalTopics
+      ),
+    [state.numericalProgress, state.customNumericalTopics]
+  );
+
+  const revisionAnalytics = useMemo(
+    () =>
+      getRevisionAnalytics(
+        state.roadmapProgress,
+        state.revisions,
+        state.studyLogs,
+        state.mockTests,
+        state.numericalProgress,
+        state.customNumericalTopics
+      ),
+    [
+      state.roadmapProgress,
+      state.revisions,
+      state.studyLogs,
+      state.mockTests,
+      state.numericalProgress,
+      state.customNumericalTopics,
+    ]
+  );
+
   // Resolve active roadmap topic for Today (or next uncompleted topic if today is outside Jan-Apr 2027)
   const activeTopicInfo = useMemo(() => {
     const exactToday = todayISO ? ROADMAP_BY_ID[todayISO] : undefined;
@@ -123,7 +163,7 @@ export function DashboardView() {
   }, [todayISO, state.settings.prepStartDate]);
 
   const daysUntilExam = useMemo(() => {
-    if (!todayISO || !state.settings.examTargetDate) return 0;
+    if (!todayISO || !state.settings.examTargetDate) return null;
     return diffDaysISO(todayISO, state.settings.examTargetDate);
   }, [todayISO, state.settings.examTargetDate]);
 
@@ -203,18 +243,18 @@ export function DashboardView() {
       </Card>
 
       {/* Top KPI Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Overall Syllabus Completion
+                Total Roadmap (Jan–Jun 2027)
               </p>
               <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-                {roadmapStats.percent}%
+                {roadmapStats.completed} / {roadmapStats.total}
               </p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                {roadmapStats.completed} / {roadmapStats.total} topics completed
+                {roadmapStats.percent}% complete
                 {roadmapStats.inProgress > 0
                   ? ` · ${roadmapStats.inProgress} in progress`
                   : ""}
@@ -230,6 +270,70 @@ export function DashboardView() {
         </Card>
 
         <StatCard
+          title="Exam Countdown"
+          value={
+            daysUntilExam !== null
+              ? daysUntilExam >= 0
+                ? `${daysUntilExam} days`
+                : "Passed"
+              : "Date Pending"
+          }
+          subtitle={
+            state.settings.examTargetDate
+              ? `Exam: ${formatReadableDate(state.settings.examTargetDate)}`
+              : daysUntilStart > 0
+                ? `Starts in ${daysUntilStart}d · Set June 2027 date in Settings`
+                : "Target: June 2027 · Set official date in Settings"
+          }
+          icon={<CalendarClock className="h-5 w-5" />}
+          accent="rose"
+        />
+
+        <StatCard
+          title="Revision Completion"
+          value={`${revisionAnalytics.firstRevPercent}% / ${revisionAnalytics.secondRevPercent}%`}
+          subtitle={`1st Rev (${revisionAnalytics.firstRevDone}/${revisionAnalytics.totalRoadmap}) · 2nd Rev (${revisionAnalytics.secondRevDone}/${revisionAnalytics.totalRoadmap})`}
+          icon={<RotateCcw className="h-5 w-5" />}
+          accent="indigo"
+        />
+
+        <StatCard
+          title="Numerical Mastery"
+          value={`${numericalMastery.strong} / ${numericalMastery.total}`}
+          subtitle={`${numericalMastery.masteryPct}% Strong · ${numericalMastery.totalQuestions} Qs practiced`}
+          icon={<Calculator className="h-5 w-5" />}
+          accent="blue"
+        />
+
+        <StatCard
+          title="Total PYQs & Accuracy"
+          value={studyMetrics.totalQuestionsSolved}
+          subtitle={
+            studyMetrics.averagePyqAccuracy !== null
+              ? `Avg Accuracy: ${studyMetrics.averagePyqAccuracy}% · Today ${studyMetrics.todayQuestions}/${state.settings.dailyPyqTarget}`
+              : `Today: ${studyMetrics.todayQuestions} / ${state.settings.dailyPyqTarget} goal`
+          }
+          icon={<Target className="h-5 w-5" />}
+          accent="emerald"
+        />
+
+        <StatCard
+          title="Mock Test Performance"
+          value={
+            mockStats.totalTests > 0
+              ? `${mockStats.avgScorePct}% avg`
+              : "No mocks yet"
+          }
+          subtitle={
+            mockStats.totalTests > 0
+              ? `${mockStats.totalTests} CS mocks · Best ${mockStats.bestScorePct}% · Acc ${mockStats.avgAccuracyPct}%`
+              : `Weekly goal: ${state.settings.weeklyMockQuestionTarget} CS Qs`
+          }
+          icon={<ClipboardCheck className="h-5 w-5" />}
+          accent="indigo"
+        />
+
+        <StatCard
           title="Study Streak"
           value={`${studyMetrics.currentStreak} ${
             studyMetrics.currentStreak === 1 ? "day" : "days"
@@ -237,69 +341,68 @@ export function DashboardView() {
           subtitle={`Longest streak: ${studyMetrics.longestStreak} days`}
           icon={<Flame className="h-5 w-5" />}
           accent="amber"
-          trend={
-            studyMetrics.todayMinutes > 0
-              ? `Today logged: ${formatMinutesToHours(studyMetrics.todayMinutes)}`
-              : "Log today's session to maintain streak"
-          }
         />
 
         <StatCard
           title="Total Study Hours"
           value={`${studyMetrics.totalHours} hrs`}
-          subtitle={`This week: ${formatMinutesToHours(
+          subtitle={`Week: ${formatMinutesToHours(
             studyMetrics.thisWeekMinutes
           )} · Month: ${formatMinutesToHours(studyMetrics.thisMonthMinutes)}`}
-          icon={<Clock className="h-5 w-5" />}
-          accent="blue"
-        />
-
-        <StatCard
-          title="Total PYQs Solved"
-          value={studyMetrics.totalQuestionsSolved}
-          subtitle={`Today: ${studyMetrics.todayQuestions} / ${state.settings.dailyPyqTarget} goal`}
-          icon={<Target className="h-5 w-5" />}
-          accent="emerald"
-        />
-
-        <StatCard
-          title="Average PYQ Accuracy"
-          value={
-            studyMetrics.averagePyqAccuracy !== null
-              ? `${studyMetrics.averagePyqAccuracy}%`
-              : "—"
-          }
-          subtitle={
-            studyMetrics.totalQuestionsSolved > 0
-              ? `${studyMetrics.totalCorrectAnswers} correct out of ${studyMetrics.totalQuestionsSolved}`
-              : "Log PYQ sessions to track accuracy"
-          }
           icon={<TrendingUp className="h-5 w-5" />}
-          accent="indigo"
-        />
-
-        <StatCard
-          title="Mock Tests & Exam Timeline"
-          value={
-            mockStats.totalTests > 0
-              ? `${mockStats.avgScorePct}% avg`
-              : daysUntilExam >= 0
-                ? `${daysUntilExam}d left`
-                : "Target Set"
-          }
-          subtitle={
-            mockStats.totalTests > 0
-              ? `${mockStats.totalTests} tests · Best ${mockStats.bestScorePct}% · This week ${mockStats.thisWeekQuestionsAttempted}/${state.settings.weeklyMockQuestionTarget} Qs`
-              : daysUntilStart > 0
-                ? `Roadmap begins in ${daysUntilStart}d (${formatReadableDate(
-                    state.settings.prepStartDate
-                  )})`
-                : `Weekly mock goal: ${state.settings.weeklyMockQuestionTarget} Qs`
-          }
-          icon={<CalendarClock className="h-5 w-5" />}
           accent="slate"
         />
       </div>
+
+      {/* Month-wise Progress (Jan – Jun 2027) */}
+      <Card className="p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              Month-wise Progress (January – June 2027)
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              181-day Computer Science Paper 2 schedule across all 6 preparation months
+            </p>
+          </div>
+          {!state.settings.examTargetDate && (
+            <Link
+              href="/settings"
+              className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              Configure official June 2027 exam date →
+            </Link>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          {monthlyRoadmapProgress.map((m) => (
+            <Link
+              key={m.key}
+              href={`/roadmap?month=${m.key}`}
+              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-indigo-700"
+            >
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  {m.shortLabel.replace(" 2027", "")}
+                </span>
+                <span className="font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
+                  {m.percent}%
+                </span>
+              </div>
+              <div className="mt-2">
+                <ProgressBar value={m.percent} heightClass="h-1.5" />
+              </div>
+              <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                {m.completed}/{m.total} days
+              </p>
+              <p className="mt-0.5 truncate text-[10px] text-slate-400 dark:text-slate-500">
+                {m.subtitle}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </Card>
 
       {/* Today's Date & Daily Targets + Today's Pending Tasks */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -473,7 +576,7 @@ export function DashboardView() {
               href="/roadmap"
               className="font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
             >
-              View all 120 days →
+              View all {roadmapStats.total} days →
             </Link>
           </div>
         </Card>
